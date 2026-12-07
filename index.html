@@ -114,9 +114,10 @@ button,input,select{font:inherit;color:inherit}
 .row>summary{list-style:none;cursor:pointer}
 .row>summary::-webkit-details-marker{display:none}
 .row>summary:hover{background:var(--bg)}
-.dname b{font-size:1rem;display:flex;align-items:flex-start;gap:4px}
-.fav{flex:none;border:0;background:transparent;cursor:pointer;font-size:1.15rem;line-height:1.2;padding:0 2px;color:var(--muted);font-family:inherit}
-.fav[aria-pressed="true"]{color:#d99a00}
+.dname b{font-size:1rem;display:block}
+.rcol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fav{border:0;background:transparent;cursor:pointer;font-size:.8rem;line-height:1;padding:4px;margin:-4px;color:var(--muted);opacity:.55;font-family:inherit}
+.fav[aria-pressed="true"]{color:#d99a00;opacity:1}
 .fav:hover{color:#d99a00}
 .favhint{padding:20px 16px;color:var(--muted);font-size:.9rem;line-height:1.8}
 .favhint b{color:#d99a00}
@@ -210,7 +211,7 @@ footer ul{margin:0;padding-left:1.2em}
   .listhead{display:none}
   .row>summary{grid-template-columns:minmax(0,1fr) 24px;}
   .row>summary .dname{grid-column:1}
-  .row>summary .chev{grid-column:2;grid-row:1}
+  .row>summary .rcol{grid-column:2;grid-row:1}
   .row>summary .cell{grid-column:1 / span 2}
   .cell .lbl{display:block}
   .detail{grid-template-columns:1fr}
@@ -223,7 +224,7 @@ footer ul{margin:0;padding-left:1.2em}
 <div class="wrap">
   <header class="top">
     <div class="titlebox">
-    <h1>腎機能別 抗菌薬投与量チェッカー <small style="font-size:.7rem;font-weight:400;color:var(--muted)">v6（2026-12-07）</small></h1>
+    <h1>腎機能別 抗菌薬投与量チェッカー <small style="font-size:.7rem;font-weight:400;color:var(--muted)">v7（2026-12-07）</small></h1>
     <p class="sub">腎薬（日本腎臓病薬物療法学会の目安）とサンフォード（表17A）を並べて確認します。</p>
     </div>
     <div class="suppmenu">
@@ -279,9 +280,9 @@ footer ul{margin:0;padding-left:1.2em}
     <div class="toolbar">
       <div style="display:flex;flex-direction:column;gap:8px">
         <div class="tabs" role="tablist">
-          <button class="tab" role="tab" id="tab-fav" aria-selected="false">★ 頻用薬</button>
           <button class="tab" role="tab" id="tab-inj" aria-selected="true">注射</button>
           <button class="tab" role="tab" id="tab-po" aria-selected="false">内服</button>
+          <button class="tab" role="tab" id="tab-fav" aria-selected="false">頻用薬</button>
         </div>
         <div class="chips" id="classChips"></div>
       </div>
@@ -365,7 +366,6 @@ let favs = new Set();
 try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch (e) {}
 function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} }
 const isFav = d => favs.has(favKey(d));
-if (DRUGS.some(isFav)) route = "fav";
 let sel = new Set([DATA.classes[0]]);
 // 系統内の並び順（ペニシリン：PCG→ABPC→SBT/ABPC→PIPC→TAZ/PIPC、セフェム：第1〜第4世代→その他）
 const ORDER = ["ペニシリンG","ビクシリン","スルバシリン","ピペラシリン","タゾピペ","セファゾリン","セフォチアム","セフメタゾール","クラフォラン、セフォタックス","セフトリアキソン","セフタジジム","セフェピム","ワイスタール、スルペラゾン","フルマリン","シオマリン","ケフレックス","ケフラール","フロモックス","メイアクト"];
@@ -501,7 +501,7 @@ function render(){
   const mJin = [{key:"ccr",v:r.ccr},{key:"egfr",v:r.egfrU}];
   const items = visible();
   let html = `<div class="listhead"><span>薬剤</span><span><span class="src jin">腎薬</span> <span class="basis">CCr／未補正GFR</span></span><span><span class="src sf">サンフォード</span> <span class="basis">CCr</span></span><span></span></div>`;
-  if (!items.length && route === "fav") html += DRUGS.some(isFav) ? `<div class="empty">該当する薬剤がありません</div>` : `<div class="favhint">まだ頻用薬がありません。<br>「注射」「内服」の一覧で薬剤名の左の <b>☆</b> を押すと、ここに並びます（もう一度押すと外れます）。<br>頻用薬はこの端末のブラウザに保存されます。</div>`;
+  if (!items.length && route === "fav") html += DRUGS.some(isFav) ? `<div class="empty">該当する薬剤がありません</div>` : `<div class="favhint">まだ頻用薬がありません。<br>「注射」「内服」の一覧で各薬剤の右上の <b>☆</b> を押すと、ここに並びます（もう一度押すと外れます）。<br>頻用薬はこの端末のブラウザに保存されます。</div>`;
   else if (!items.length) html += `<div class="empty">${sel.size || $("q").value.trim() ? "該当する薬剤がありません" : "系統を選んでください（複数選べます）"}</div>`;
   let lastCls = null;
   items.forEach(d => {
@@ -518,10 +518,10 @@ function render(){
     const notes = d.notes.length ? `<ul class="notes" style="grid-column:1/-1">${d.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>` : "";
     html += `<details class="row" data-id="${d.id}" ${openIds.has(d.id)?"open":""}>
       <summary>
-        <div class="dname"><b><button type="button" class="fav" data-fav="${esc(favKey(d))}" aria-pressed="${isFav(d)}" aria-label="${esc(d.name)}（${esc(d.routeLabel)}）を頻用薬に${isFav(d)?"登録済み":"追加"}" title="頻用薬">${isFav(d)?"★":"☆"}</button><span style="display:inline;font-size:inherit;color:inherit">${esc(d.name)}</span></b><span>${esc(d.generic)}（${esc(d.routeLabel)}）</span>${(SUPP[d.name]||[]).length ? `<span class="supp">${SUPP[d.name].map(k => `<button type="button" class="suppbtn" data-doc="${k}" data-name="${esc(d.name)}">補足：${SUPP_LABEL[k]}</button>`).join("")}</span>` : ""}</div>
+        <div class="dname"><b>${esc(d.name)}</b><span>${esc(d.generic)}（${esc(d.routeLabel)}）</span>${(SUPP[d.name]||[]).length ? `<span class="supp">${SUPP[d.name].map(k => `<button type="button" class="suppbtn" data-doc="${k}" data-name="${esc(d.name)}">補足：${SUPP_LABEL[k]}</button>`).join("")}</span>` : ""}</div>
         <div class="cell"><span class="lbl src jin">腎薬</span>${jinCell}</div>
         <div class="cell"><span class="lbl src sf">サンフォード</span>${sfCell}</div>
-        <svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>
+        <div class="rcol"><button type="button" class="fav" data-fav="${esc(favKey(d))}" aria-pressed="${isFav(d)}" aria-label="${esc(d.name)}（${esc(d.routeLabel)}）を頻用薬に${isFav(d)?"登録済み":"追加"}" title="頻用薬">${isFav(d)?"★":"☆"}</button><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg></div>
       </summary>
       <div class="detail">${jinPanel}${sfPanel}${notes}</div>
     </details>`;
@@ -539,7 +539,7 @@ function render(){
   $("list").querySelectorAll("details").forEach(el => el.addEventListener("toggle", () => { el.open ? openIds.add(el.dataset.id) : openIds.delete(el.dataset.id); }));
 }
 function renderChips(){
-  $("tab-fav").innerHTML = `★ 頻用薬 <span class="num">${DRUGS.filter(isFav).length}</span>`;
+  $("tab-fav").innerHTML = `頻用薬 <span class="num">${DRUGS.filter(isFav).length}</span>`;
   if (route === "fav") { $("classChips").innerHTML = ""; return; }
   const avail = DATA.classes.filter(c => DRUGS.some(d => d.cls===c && d.routes.includes(route)));
   const cnt = c => DRUGS.filter(d => d.cls===c && d.routes.includes(route)).length;

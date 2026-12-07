@@ -1,7 +1,7 @@
 /* 腎機能別 抗菌薬投与量チェッカー：オフライン用 Service Worker
  * index.html やデータを更新したら、CACHE_VERSION の番号を1つ上げてください。
  */
-const CACHE_VERSION = "v6";
+const CACHE_VERSION = "v7";
 const CACHE = `renal-abx-${CACHE_VERSION}`;
 const FONT_CACHE = "renal-abx-fonts";
 
