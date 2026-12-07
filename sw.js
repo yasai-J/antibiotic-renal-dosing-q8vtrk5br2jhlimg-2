@@ -1,7 +1,7 @@
 /* 腎機能別 抗菌薬投与量チェッカー：オフライン用 Service Worker
  * index.html やデータを更新したら、CACHE_VERSION の番号を1つ上げてください。
  */
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v6";
 const CACHE = `renal-abx-${CACHE_VERSION}`;
 const FONT_CACHE = "renal-abx-fonts";
 
@@ -36,7 +36,7 @@ self.addEventListener("fetch", event => {
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
-        const res = await fetch(req);
+        const res = await fetch(req, {cache: "no-store"});  // ブラウザのHTTPキャッシュを使わず、常に最新を取りに行く
         const cache = await caches.open(CACHE);
         cache.put("./index.html", res.clone());
         return res;
