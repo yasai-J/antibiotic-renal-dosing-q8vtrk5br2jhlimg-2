@@ -1,31 +1,10 @@
-<!doctype html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>腎機能別 抗菌薬投与量チェッカー</title>
-<meta name="description" content="CCr・未補正GFRから腎機能別の抗菌薬投与量（腎薬・サンフォード）を確認するツール">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1b262c">
-<meta name="color-scheme" content="light dark">
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="腎機能別投与量">
+<meta name="claude:search" content="腎機能（CCr・未補正GFR）を計算し、抗菌薬の腎機能別投与量を腎薬とサンフォードで並べて確認するツール。補足メニューから、感染症別の想定菌・抗菌薬・投与期間・注意点のメモ、抗菌薬と菌のスペクトル早見表、耐性菌リスクとAmpCのメモ、感染性心内膜炎の資料、TDM一覧、抗菌薬アレルギーの交差性チェックを開ける。プロトタイプ版。">
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Barlow+Semi+Condensed:wght@500;600&display=swap">
-<style>
-/* ベースのリセット（PWA用） */
-html{-webkit-text-size-adjust:100%}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body{margin:0;font-size:14px}
-img{max-width:100%}
-[hidden]{display:none!important}
-</style>
 <style>
 /* Layout: 上段に患者入力と腎機能（常に見える計算パネル）、下段に薬剤一覧（行=薬剤、列=腎薬/サンフォード）。行を開くと区分ラダー */
 :root{
@@ -115,12 +94,6 @@ button,input,select{font:inherit;color:inherit}
 .row>summary::-webkit-details-marker{display:none}
 .row>summary:hover{background:var(--bg)}
 .dname b{font-size:1rem;display:block}
-.rcol{display:flex;flex-direction:column;align-items:center;gap:4px}
-.fav{border:0;background:transparent;cursor:pointer;font-size:.8rem;line-height:1;padding:4px;margin:-4px;color:var(--muted);opacity:.55;font-family:inherit}
-.fav[aria-pressed="true"]{color:#d99a00;opacity:1}
-.fav:hover{color:#d99a00}
-.favhint{padding:20px 16px;color:var(--muted);font-size:.9rem;line-height:1.8}
-.favhint b{color:#d99a00}
 .dname span{font-size:.78rem;color:var(--muted);display:block}
 .cell{display:flex;flex-direction:column;gap:6px;min-width:0}
 .cell .lbl{display:none;font-size:.7rem;font-weight:700;letter-spacing:.05em}
@@ -204,6 +177,108 @@ footer ul{margin:0;padding-left:1.2em}
 .sheet-body th{background:var(--surface2)}
 .sheet-body a{color:var(--focus);word-break:break-all}
 .sheet-body .pulse{background:var(--warn-soft);border-radius:4px}
+/* プロトタイプ表示・確認中の注意 */
+.titlebox h1{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.proto{display:inline-flex;align-items:stretch;vertical-align:middle;border:1.5px solid var(--ink);border-radius:5px;overflow:hidden;font-size:.72rem;font-weight:700;letter-spacing:.08em;line-height:1;white-space:nowrap;color:var(--ink);background:var(--surface)}
+.proto::before{content:"";width:16px;background:repeating-linear-gradient(135deg,var(--ink) 0 3px,var(--surface) 3px 6px)}
+.proto>span{padding:5px 8px 5px 9px}
+.ck{font-size:.75rem;font-weight:700;color:var(--warn);white-space:nowrap}
+.checking{margin:0;font-size:.78rem;line-height:1.5;color:var(--muted);display:flex;gap:7px;align-items:baseline}
+.checking::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--warn-line)}
+.sheet .checking{padding:7px 18px;border-bottom:1px solid var(--line)}
+/* アレルギー交差性チェック */
+.memo .stop{margin:0;padding:10px 14px;border-radius:7px;background:var(--sf-soft);color:var(--ink);font-size:.88rem;line-height:1.55}
+.memo .stop b{color:var(--sf)}
+.memo .ag{border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.memo .ag h4{margin:0;font-size:1rem}
+.memo .ag.x h4{color:var(--sf)}
+.memo .ag p{margin:2px 0 8px;font-size:.82rem;color:var(--muted);line-height:1.5}
+.memo .ag ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.memo .ag li{background:var(--bg);border-radius:6px;padding:4px 10px;line-height:1.35}
+.memo .ag li b{font-size:1rem}
+.memo .ag li small{display:block;font-size:.74rem;color:var(--muted)}
+.memo .ag li em{font-style:normal;font-size:.68rem;font-weight:700;color:var(--jin);margin-left:5px}
+.memo .mlist small{display:block;font-weight:400;font-size:.76rem;color:var(--muted)}
+/* 交差リスクのマス表（PC向け） */
+.sheet-panel:has(.altbl){width:min(1240px,100%)}
+.memo .mnav .tblbtn{border:1px solid var(--ink);background:var(--ink);color:var(--surface);border-radius:8px;min-height:44px;padding:6px 18px;cursor:pointer;font-weight:700;font-size:.92rem}
+.memo .read{position:sticky;top:-8px;z-index:4;background:var(--surface);margin:0;padding:10px 0;min-height:48px;font-size:.98rem;max-width:none}
+.memo .read b{font-size:1.1rem}
+.memo .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:.8rem;color:var(--muted);max-width:none}
+.memo .tw{overflow-x:auto;margin:0}
+.memo table.altbl{min-width:1040px;width:100%;table-layout:fixed;border-collapse:collapse;font-size:.92rem;line-height:1.2}
+.memo .altbl th,.memo .altbl td{border:1px solid var(--line);padding:0;height:29px;text-align:center;vertical-align:middle}
+.memo .altbl th{background:var(--surface2);font-family:var(--f-num);font-size:.8rem;font-weight:600}
+.memo .altbl tr>:first-child{width:196px;position:sticky;left:0;z-index:1}
+.memo .altbl th button{width:100%;height:100%;min-height:28px;border:0;background:transparent;cursor:pointer;font:inherit;color:inherit}
+.memo .altbl th button{display:flex;align-items:center;gap:6px;padding:0 8px;text-align:left;white-space:nowrap}
+.memo .altbl th button b{flex:none;width:42px;font-size:.84rem}
+.memo .altbl th button span{font-family:var(--f-body);font-weight:400;font-size:.76rem}
+.memo .altbl th button:hover{text-decoration:underline}
+.memo .altbl td{cursor:pointer;color:var(--muted)}
+.memo .altbl td.x{background:var(--sf-soft);color:var(--sf);font-weight:700}
+.memo .altbl td.s,.memo .altbl td.b{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.memo .altbl td.p,.memo .altbl td.r{background:var(--surface2);color:var(--ink)}
+.memo .altbl td.me{background:var(--muted)}
+.memo .altbl td.lit{text-decoration:underline;text-underline-offset:3px}
+.memo .altbl td.hl{box-shadow:inset 0 0 0 99px color-mix(in srgb,var(--focus) 13%,transparent)}
+.memo .altbl th.hl{background:var(--ink);color:var(--surface)}
+.memo .altbl td.on{outline:2.5px solid var(--focus);outline-offset:-2px}
+/* スペクトル早見表（補足） */
+.memo .spkey{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:.82rem;color:var(--muted);max-width:none}
+.memo .spkey b{display:inline-block;width:24px;text-align:center;border-radius:5px;margin-right:5px}
+.memo .spwrap{overflow:auto;max-height:calc(100dvh - 210px);min-height:300px;border:1px solid var(--line);border-radius:8px}
+.memo table.sptbl{min-width:0;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:.88rem;line-height:1.3}
+.memo .sptbl th,.memo .sptbl td{border:0;border-bottom:1px solid var(--line);padding:6px 2px;text-align:center;vertical-align:middle}
+.memo .sptbl thead th{position:sticky;top:0;z-index:2;background:var(--surface2);font-size:.78rem;vertical-align:bottom}
+.memo .sptbl tr>th:first-child{width:200px;text-align:left;padding:6px 10px}
+.memo .sptbl tbody th{background:var(--surface);border-right:1px solid var(--line)}
+.memo .sptbl tbody th small{display:block;font-weight:400;font-size:.76rem;color:var(--muted)}
+.memo .sptbl tbody th.spg{background:var(--ink);color:var(--surface);padding:4px 10px;font-size:.82rem;border-right:0}
+.memo .sptbl td{font-size:1.1rem;font-weight:700;border-left:1px solid var(--line)}
+.memo .sp-o{background:var(--jin-soft);color:var(--jin)}
+.memo .sp-t{background:var(--warn-soft);color:var(--warn)}
+.memo .sp-x{color:var(--muted);font-weight:400}
+@media (max-width:600px){
+  .memo .sptbl thead th:not(:first-child)>span{writing-mode:vertical-rl;display:inline-block;white-space:nowrap;line-height:1.15}
+  .memo .sptbl thead th br{display:none}
+  .memo .sptbl tr>th:first-child{width:112px;padding:6px}
+  .memo .sptbl tbody th small{font-size:.7rem}
+}
+/* 耐性菌メモ（補足） */
+.memo .rs h3{font-size:1.15rem}
+.memo .rs .ag li{font-size:.9rem}
+.memo .rs .ag ul+p{margin:8px 0 0}
+.memo table.rstbl{min-width:0;width:100%;table-layout:fixed;font-size:.88rem;line-height:1.4}
+.memo .rstbl th:first-child{width:27%}
+.memo .rstbl td.sp-n{background:var(--sf-soft);color:var(--sf)}
+/* 感染症別メモ */
+.memo{--gp:#5b3fa0;--gps:#ece6f8;--gn:#ad2465;--gns:#fbe3ed}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .memo{--gp:#c3aef5;--gps:#2f2650;--gn:#f59ac0;--gns:#431c30}}
+:root[data-theme="dark"] .memo{--gp:#c3aef5;--gps:#2f2650;--gn:#f59ac0;--gns:#431c30}
+.memo .mnote{font-size:.8rem;color:var(--muted);margin:8px 0 10px}
+.memo h3.mpart{font-size:.82rem;color:var(--muted);margin:16px 0 6px;padding:0;border:0}
+.memo .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:8px}
+.memo .mlist button{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:52px;padding:8px 12px;cursor:pointer;font-weight:700;font-size:.92rem;line-height:1.35}
+.memo .mlist button:hover{border-color:var(--ink)}
+.memo .mlist button::after{content:"›";color:var(--muted);font-size:1.2rem}
+.memo .mpage{display:flex;flex-direction:column;gap:12px;max-width:620px}
+.memo .mpage h3{font-size:1.4rem;line-height:1.3;margin:0;padding:0;border:0}
+.memo .mnav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.memo .mnav button{border:1px solid var(--line);background:var(--surface);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer;font-size:.88rem}
+.memo .bugs{display:flex;flex-wrap:wrap;gap:4px}
+.memo .bug{font-size:.88rem;line-height:1.5;border-radius:4px;padding:1px 7px;background:var(--surface2);color:var(--ink)}
+.memo .bug.p{color:var(--gp)}
+.memo .bug.n{color:var(--gn)}
+.memo .mr{display:grid;grid-template-columns:60px minmax(0,1fr);border-radius:7px;overflow:hidden}
+.memo .mr>b{display:flex;align-items:center;justify-content:center;font-size:.92rem;color:var(--ink);background:var(--surface2)}
+.memo .mr>div{padding:10px 14px;background:var(--bg);line-height:1.45}
+.memo .mr strong{font-size:1.2rem;display:block}
+.memo .mr small{font-size:.88rem;color:var(--muted);display:block}
+.memo .mr.s>b{color:var(--sf)}.memo .mr.t{margin-top:4px}
+.memo .tips h4{font-size:.95rem;margin:4px 0}
+.memo .tips ul{margin:0;padding-left:1.3em;font-size:.95rem;line-height:1.6}
+.memo .suppbtn{align-self:flex-start;min-height:32px;padding:3px 10px}
 @media (max-width:880px){
   .patient{grid-template-columns:1fr}
   .inputs{border-right:0;border-bottom:1px solid var(--line)}
@@ -211,7 +286,7 @@ footer ul{margin:0;padding-left:1.2em}
   .listhead{display:none}
   .row>summary{grid-template-columns:minmax(0,1fr) 24px;}
   .row>summary .dname{grid-column:1}
-  .row>summary .rcol{grid-column:2;grid-row:1}
+  .row>summary .chev{grid-column:2;grid-row:1}
   .row>summary .cell{grid-column:1 / span 2}
   .cell .lbl{display:block}
   .detail{grid-template-columns:1fr}
@@ -219,19 +294,20 @@ footer ul{margin:0;padding-left:1.2em}
 @media (max-width:440px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.big{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 </style>
-</head>
-<body>
+
 <div class="wrap">
   <header class="top">
     <div class="titlebox">
-    <h1>腎機能別 抗菌薬投与量チェッカー <small style="font-size:.7rem;font-weight:400;color:var(--muted)">v7（2026-12-07）</small></h1>
-    <p class="sub">腎薬（日本腎臓病薬物療法学会の目安）とサンフォード（表17A）を並べて確認します。</p>
+    <h1>腎機能別 抗菌薬投与量チェッカー<span class="proto"><span>プロトタイプ</span></span></h1>
+    <p class="sub">腎薬（日本腎臓病薬物療法学会の目安）とサンフォード（表17A）を並べて確認します。サンフォード欄は確認中（「調整中」の印つき）です。</p>
     </div>
     <div class="suppmenu">
       <button type="button" id="suppBtn" class="suppmain" aria-haspopup="true" aria-expanded="false" aria-controls="suppList">補足 <span aria-hidden="true">▾</span></button>
       <div class="supplist" id="suppList" role="menu" hidden></div>
     </div>
   </header>
+
+  <p class="checking">補足は閲覧できますが、現在確認中の内容を含みます。内容に注意してご覧ください。</p>
 
   <section class="patient" aria-label="患者情報と腎機能">
     <div class="inputs">
@@ -282,7 +358,6 @@ footer ul{margin:0;padding-left:1.2em}
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" id="tab-inj" aria-selected="true">注射</button>
           <button class="tab" role="tab" id="tab-po" aria-selected="false">内服</button>
-          <button class="tab" role="tab" id="tab-fav" aria-selected="false">頻用薬</button>
         </div>
         <div class="chips" id="classChips"></div>
       </div>
@@ -297,7 +372,8 @@ footer ul{margin:0;padding-left:1.2em}
   <div class="sheet" id="sheet" hidden>
     <div class="sheet-bg" id="sheetBg"></div>
     <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-      <header class="sheet-head"><h2 id="sheetTitle">補足</h2><button type="button" id="sheetClose" class="clear">閉じる</button></header>
+      <header class="sheet-head"><h2 id="sheetTitle">補足</h2><span class="ck">（確認中）</span><button type="button" id="sheetClose" class="clear">閉じる</button></header>
+      <p class="checking">現在確認中の内容を含みます。注意してご覧ください。</p>
       <div class="sheet-body" id="sheetBody"></div>
     </section>
   </div>
@@ -310,27 +386,294 @@ footer ul{margin:0;padding-left:1.2em}
       <li>IBW：男性50kg、女性45kg＋152.4cmを超える2.54cmごとに2.3kg（サンフォード表17Aの定義）。補正体重＝IBW＋0.4×(実体重−IBW)</li>
       <li>区分は下限を含みます（例：「10–30」は10以上30未満）。腎薬はCCrと未補正GFRの両方、サンフォードはCCrで判定します。</li>
       <li>区分の境目から「境界幅」以内にある場合は、隣の区分も点線で示します。</li>
-      <li>☆で登録した頻用薬は、この端末のブラウザに保存されます（端末・ブラウザごとに別のリスト。サーバーには送られません）。</li>
     </ul>
     <h2>データについて</h2>
     <ul id="dataNotes"></ul>
-    <p>投与量は院内の投与量マスタ（Excel）から表示しています。腎薬欄はチェック済み（N列＝1）の行だけ用量を出し、未チェックの行は「調整中」と表示します。サンフォード欄は投与量マスタ（２）（サンフォード版）の用量を表示します。</p>
+    <p>投与量は院内の投与量マスタ（Excel）から表示しています。腎薬欄はチェック済み（N列＝1）の行だけ用量を出し、未チェックの行は「調整中」と表示します。サンフォード欄は数値が入っている行を「調整中」の印つきで表示します。</p>
   </footer>
 </div>
 
 <script>
-const DATA = {"drugs": [{"id": "d0", "name": "ビクシリン", "generic": "アンピシリン（ABPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g/回 /分1～2　（FDA：0.5〜2g/回 4〜6時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "1〜2g/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g/回 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g/回 12〜24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g 4〜6時間毎", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "1〜2g 6〜8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g 12時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 12時間毎（透析日は透析後）", "CAPD": "500mg〜1g 12時間毎", "CRRT": "1〜2g 8〜12時間毎"}], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": ["院内Excelの30–50「2〜8時間毎」は6〜8時間毎に修正"]}, {"id": "d1", "name": "スルバシリン", "generic": "アンピシリン/スルバクタム（ABPC/SBT）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（最大3g/回、1日4回）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（1.5〜3g/回 6〜8時間毎、最大3g/回、1日4回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1.5〜3g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1.5〜3g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "3g 6時間毎", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "3g 8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "3g 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "3g 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "3g 24時間毎（透析日は透析後）", "CAPD": "3g 24時間毎", "CRRT": "3g 12時間毎"}], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d2", "name": "ピペラシリン", "generic": "ピペラシリン（PIPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日2〜4gを分2〜4、FDA：3〜4g/回 4〜6時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "2〜4g/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "2〜4g/回 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "2〜4g/回 12時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d3", "name": "ペニシリンG", "generic": "ベンジルペニシリンカリウム（PCG）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "①化膿性髄膜炎：400万単位/回 1日6回 ②IE：①Do 最大1回500万単位 1日3000万単位、③梅毒：300～400万単位/回 1日6回", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "30～400万単位/回 8時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "30～400万単位/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "50〜400万単位 4時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "50〜400万単位 8時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "50〜400万単位 12時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "50〜400万単位 12時間毎（透析日は透析後）", "CAPD": "50〜400万単位 12時間毎", "CRRT": "100〜400万単位 6〜8時間毎"}], "notes": ["★カリウム注意（1V1.53mEq含有）★　※1200万単位/日の場合：ソルアセト500ml＋600万単位/12時間持続点滴 を推奨（K：22.36mEq/Lだが、安定性より）"], "sfNotes": []}, {"id": "d4", "name": "タゾピペ", "generic": "タゾバクタム/ピペラシリン（TAZ/PIPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 40, "max": 9999, "dose": "4.5g/回 8時間毎（肺炎：1日4回まで増量可、腎盂腎炎・複雑性膀胱炎：1日2回、３回まで増量可、FN：1日4回）", "ok": true, "missing": false}, {"min": 10, "max": 40, "dose": "重症：4.5g/回 8〜12時間毎　軽症：2.25g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "重症：4.5g/回 12時間毎　軽症：2.25g/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "緑膿菌以外", "tiers": [{"min": 40, "max": 9999, "dose": "3.375g 6時間毎", "ok": true, "missing": false}, {"min": 20, "max": 40, "dose": "2.25g 6時間毎", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "2.25g 8時間毎", "ok": true, "missing": false}]}, {"label": "緑膿菌", "tiers": [{"min": 40, "max": 9999, "dose": "4.5g 6時間毎", "ok": true, "missing": false}, {"min": 20, "max": 40, "dose": "3.375g 6時間毎", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "2.25g 6時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "緑膿菌以外", "HD": "2.25g 12時間毎（透析後に0.75g追加）", "CAPD": "2.25g 12時間毎", "CRRT": "2.25g 6時間毎"}, {"label": "緑膿菌", "HD": "2.25g 8時間毎（透析後に0.75g追加）", "CAPD": "2.25g 8時間毎", "CRRT": "MIC≦16：3.375g 6時間毎（30分以上）／MIC>16〜64：4.5g 8時間毎（4時間かけて）"}], "notes": [], "sfNotes": []}, {"id": "d5", "name": "サワシリン", "generic": "アモキシシリン（AMPC）", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "250〜500mg/回 8時間毎（添付文書：250mg/回 1日3〜4回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250〜500mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250〜500mg 8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "250〜500mg 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "250〜500mg 24時間毎（透析日は透析後）", "CAPD": "250mg 12時間毎", "CRRT": "250〜500mg 8〜12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d6", "name": "オーグメンチン", "generic": "アモキシシリン/クラブラン酸（AMPC/CVA 250/125）", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250mg/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "250〜500mg/回 8時間毎（AMPC 500mgならオグサワ処方を考慮）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250〜500mg/回 12時間毎（AMPC 500mgならオグサワ処方を考慮）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "海外製剤500/125基準（国内錠は250/125）のため、記載しない。", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "AMPCとして250〜500mg 24時間毎（透析日は透析後に追加）", "CAPD": "データなし", "CRRT": "データなし"}], "notes": [], "sfNotes": []}, {"id": "d7", "name": "ユナシン", "generic": "スルタミシリン", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "常用量（375mg/回を1日2〜3回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "375mg/回 1日2回", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "375mg 1日1回", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d8", "name": "セファゾリン", "generic": "セファゾリン（CEZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（2g/日 分2、効果不十分なら1.5〜3g/日 分3、IE以外は1日5gまで可、※1～2ｇ/回 8時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1〜2g/回 8時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g 8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "1〜2g 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g 24〜48時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 24〜48時間毎（透析後に追加投与：量は原典で確認）", "CAPD": "0.5g 12時間毎", "CRRT": "1〜2g 12時間毎"}], "notes": ["※一段下の基準"], "sfNotes": []}, {"id": "d9", "name": "セフォチアム", "generic": "セフォチアム（CTM）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（0.5～2g/日 分2～4、※0.5～1g/回 8時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（0.5〜1g/回 8時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5〜1g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※一段下の基準"], "sfNotes": []}, {"id": "d10", "name": "セフメタゾール", "generic": "セフメタゾール（CMZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1～2g 分2、重症・難治：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1g/回 8〜12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1g/回 12〜24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1g/回 24〜48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d11", "name": "フルマリン", "generic": "フロモキセフ（FMOX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "常用量OK（0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d12", "name": "シオマリン", "generic": "ラタモキセフ（LMOX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24〜48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d13", "name": "セフタジジム", "generic": "セフタジジム（CAZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "2g 8〜12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "2g 12〜24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "2g 24〜48時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "2g 24〜48時間毎（透析後に1g追加）", "CAPD": "データなし", "CRRT": "1〜2g 12〜24時間毎（流量による）"}], "notes": [], "sfNotes": []}, {"id": "d14", "name": "クラフォラン、セフォタックス", "generic": "セファタキシム（CTX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2g 分2、重症・難治性：1日4gまで）(FDA：1～2g/回 8～12時間毎、最大12g/日）", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 90, "max": 9999, "dose": "2g 8時間毎", "ok": true, "missing": false}, {"min": 50, "max": 90, "dose": "2g 8〜12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "2g 12〜24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "2g 24時間毎", "ok": true, "missing": false}]}], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d15", "name": "セフトリアキソン", "generic": "セフトリアキソン（CTRX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "常用量（1日1〜2gを分1～2、重症・難治性：1日4gまで）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "1g/回 24時間毎（難治・重症例は2g/日）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量なし（1〜2g 12〜24時間毎）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 12〜24時間毎", "CAPD": "1〜2g 12〜24時間毎", "CRRT": "1〜2g 12〜24時間毎"}], "notes": [], "sfNotes": ["肝障害で用量調整が必要となることがある（サンフォード脚注）"]}, {"id": "d16", "name": "セフェピム", "generic": "セフェピム（CFPM）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "一般感染症", "tiers": [{"min": 60, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症感染症：1日4gまで）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.25〜0.5g/回 24時間毎", "ok": true, "missing": false}]}, {"label": "発熱性好中球減少症", "tiers": [{"min": 60, "max": 9999, "dose": "常用量（1日4g 分2）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "常用量OK/投与間隔注意（2g/回 12〜24時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "2g 8〜12時間毎", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "2g 12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "2g 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1g 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "1g 24時間毎（透析後に1g追加）", "CAPD": "1〜2g 48時間毎", "CRRT": "2g 12〜24時間毎"}], "notes": [], "sfNotes": ["原典の区分は「11〜29」と「<10」。10〜11は便宜上10以上に含めた"]}, {"id": "d17", "name": "ケフラール", "generic": "セファクロル（CCL）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（250mg/回 8時間毎（重症：1500mg/日まで））", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "常用量OK（250～500mg/回 8時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250～500mg/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 10, "max": 9999, "dose": "500mg 8時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "500mg 12時間毎", "ok": true, "missing": false}]}], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d18", "name": "ケフレックス", "generic": "セファレキシン（CEX）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250mg/回 6時間毎（1g/日、重症：2g/日）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "250mg/回 8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 6時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "500mg 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250mg 12時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "250mg 12時間毎（透析日は透析後）", "CAPD": "500mg 12時間毎", "CRRT": "データなし"}], "notes": [], "sfNotes": []}, {"id": "d19", "name": "フロモックス", "generic": "セフカペンピボキシル（CFPN-PI）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日3回 1回100mg、重症：1回150㎎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（1日2～3回 1回100mg）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1日2回 1回100mg", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1日1～2回 1回100mg", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d20", "name": "ワイスタール、スルペラゾン", "generic": "スルペラゾン／セフォペラゾン（SBT/CPZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "常用量（1～2g/日 分2、難治・重症：1日4g）", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": []}, {"id": "d21", "name": "メロペネム", "generic": "メロペネム（MEPM）", "routes": ["inj"], "routeLabel": "注射", "cls": "カルバペネム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日0.5〜1g 分2〜3、最大3g/日まで）※化膿性髄膜炎：1日6g、FN：1日3g", "ok": true, "missing": false}, {"min": 25, "max": 50, "dose": "常用量OK/投与間隔注意（1回量は減量せず0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 25, "dose": "1/2量（0.25〜0.5g/回）12時間毎（緑膿菌：1回0.5g）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1/2量（0.25〜0.5g/回）24時間毎（緑膿菌：1回0.5g）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1g 8時間毎", "ok": true, "missing": false}, {"min": 25, "max": 50, "dose": "1g 12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 25, "dose": "0.5g 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5g 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "0.5g 24時間毎（透析日は透析後）", "CAPD": "0.5g 24時間毎", "CRRT": "1g 12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d22", "name": "イミペネム", "generic": "イミペネム/シラスタチン（IPM/CS）", "routes": ["inj"], "routeLabel": "注射", "cls": "カルバペネム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日0.5〜1g 分2〜3、重症：1日2gまで）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（0.25〜0.5g/回 12時間毎）", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "0.125〜0.25g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "0.25g/回 24時間毎 ★痙攣リスクあり、他剤への変更を推奨★", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 90, "max": 9999, "dose": "500mg 6時間毎 または 1g 8時間毎（中等度感受性：1g 6時間毎）", "ok": true, "missing": false}, {"min": 60, "max": 90, "dose": "400〜500mg 6時間毎 または 500mg 8時間毎（中等度感受性：750mg 8時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "300mg 6時間毎 または 500mg 8時間毎（中等度感受性：500mg 6時間毎）", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "200mg 6時間毎 または 500mg 12時間毎（中等度感受性：500mg 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "✕（表に記載なし）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "200mg 6時間毎 または 500mg 12時間毎（透析後投与）／中等度感受性：500mg 12時間毎（透析後投与）", "CAPD": "125〜250mg 12時間毎", "CRRT": "0.5〜1g 12時間毎"}], "notes": [], "sfNotes": ["原典の区分は 60〜<90／30〜<60／15〜<30"]}, {"id": "d23", "name": "ホスミシンS", "generic": "ホスホマイシン（FOM）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 40, "max": 9999, "dose": "1日2～4g 分2", "ok": true, "missing": false}, {"min": 10, "max": 40, "dose": "0.5～1g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1g/回 24時間毎 or 2g/回 48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d24", "name": "ホスミシン錠", "generic": "ホスホマイシン（FOM）", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "１日2～3ｇ 分3～4", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "500mg/回 6時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "500mg/回 12時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d25", "name": "キュビシン、ダプトマイシン", "generic": "ダプトマイシン（DAP）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "敗血症、IE", "tiers": [{"min": 30, "max": 9999, "dose": "6mg/kg/回 24時間毎（FDA　菌血症：6mg/kg、IE： 8〜10mg/kg）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "6mg/kg/回 48時間毎", "ok": true, "missing": false}]}, {"label": "皮膚感染、創部", "tiers": [{"min": 30, "max": 9999, "dose": "4mg/kg/回 24時間毎（FDA　骨関節6〜8mg/kg）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "4mg/kg/回 48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["肥満患者は調整体重で計算。CK週1回測定（CK>2000、またはミオパチー＋CK>1000で中止）"], "sfNotes": []}, {"id": "d26", "name": "テイコプラニン", "generic": "テイコプラニン（TEIC）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "TDM対象薬：薬剤部へ連絡を", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["TDM推奨（トラフ15μg/mL以上、重症20〜30）。実体重で計算。<30の4日目の記載は原表になし"], "sfNotes": []}, {"id": "d27", "name": "ザイボックス", "generic": "リネゾリド（LZD）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "600mg 12～24時間毎（腎機能による調整ないが、PLT減少のリスクあり、投与間隔延長/24時間毎への変更を考慮）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "600mg 12時間毎（透析日は透析後に投与：詳細は原典で確認）", "CAPD": "600mg 12時間毎", "CRRT": "600mg 12時間毎"}], "notes": ["※PLT低下のリスク因子：GFR＜30，HD、45㎏未満、14日以上"], "sfNotes": ["eGFR<60で300mg 12時間毎とする報告あり（AAC 63:e00605, 2019）"]}, {"id": "d28", "name": "ザイボックス", "generic": "リネゾリド（LZD）", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "600mg 12～24時間毎（腎機能による調整ないが、PLT減少のリスクあり、投与間隔延長/24時間毎への変更を考慮）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "600mg 12時間毎（透析日は透析後に投与：詳細は原典で確認）", "CAPD": "600mg 12時間毎", "CRRT": "600mg 12時間毎"}], "notes": ["※PLT低下のリスク因子：GFR＜30，HD、45㎏未満、14日以上"], "sfNotes": ["eGFR<60で300mg 12時間毎とする報告あり（AAC 63:e00605, 2019）"]}, {"id": "d29", "name": "バクタ配合錠", "generic": "スルファメトキサゾール/トリメトプリム（ST）錠", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "①一般感染症：1日4錠　分2、②PCP治療：1日9～12錠 分3～４", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "通常量の1/2（通常量：1日4錠 分2、PCP：別途確認）", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "一般感染症には推奨されない　※PCP：別途確認", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d30", "name": "フラジール錠", "generic": "メトロニダゾール（MNZ）錠", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "sf": [{"label": "", "tiers": [{"min": 10, "max": 9999, "dose": "7.5mg/kg 6時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "7.5mg/kg 12時間毎", "ok": false, "missing": false}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d31", "name": "クラビット、レボフロキサシン", "generic": "レボフロキサシン（LVFX）", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 1日1回", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "初日500mg、以後250mg 1日1回", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "初日500mg、3日目以降250mgを2日に1回", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "適応量が異なるため、腎薬を参照", "ok": true, "missing": false}]}], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d32", "name": "クラビット、レボフロキサシン", "generic": "レボフロキサシン（LVFX）", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 1日1回", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "初日500mg、以後250mg 1日1回", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "初日500mg、3日目以降250mgを2日に1回", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "適応量が異なるため、腎薬を参照", "ok": true, "missing": false}]}], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d33", "name": "シプロキサン注", "generic": "シプロフロキサシン（CPFX）点滴静注", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "400mg/回 12時間毎", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "400mg 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 50, "dose": "400mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "400mg 24時間毎（透析日は透析後）", "CAPD": "400mg 24時間毎", "CRRT": "200〜400mg 12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d34", "name": "シプロキサン錠", "generic": "シプロフロキサシン（CPFX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "100～200mg/回 分2～3", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500〜750mg 12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "250〜500mg 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "500mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "500mg 24時間毎（透析日は透析後）", "CAPD": "500mg 24時間毎", "CRRT": "250〜500mg 12時間毎"}], "notes": [], "sfNotes": ["徐放剤以外の用量（国内の錠剤は100/200mg）"]}, {"id": "d35", "name": "ノルフロキサシン", "generic": "ノルフロキサシン（NFLX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "100〜200mg/回 1日3〜4回（FDA：400mg/回 12時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200〜400mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200〜400mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "400mg 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "400mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": ["院内Excelのサンフォード欄から転記（表17Aの該当ページの写真はなし）"]}, {"id": "d36", "name": "ラスビック", "generic": "ラスクフロキサシン（LSFX）錠", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "初日1日1回 300mg、2日目以降 150mg/回", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": []}, {"id": "d37", "name": "ラスビック", "generic": "ラスクフロキサシン（LSFX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "1日1回 1回75mg", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": []}, {"id": "d38", "name": "グレースビット、シタフロキサシン", "generic": "シタフロキサシン（STFX）", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "50mg/回 1日2回、or 100mg/回 1日1回（効果不良の場合：100mg/回 1日2回）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "50mg/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "50mg/回 48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d40", "name": "メイアクト", "generic": "セフジトレンピボキシル（CDTR-PI）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能低下時は減量が必要（区分・用量は腎薬の原表で確認）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "400mg 12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "200mg 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "200mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎薬欄の区分・用量は未入力（原表から入力が必要）"], "sfNotes": []}, {"id": "d41", "name": "クラリス", "generic": "クラリスロマイシン（CAM）錠", "routes": ["po"], "routeLabel": "内服", "cls": "マクロライド系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能低下時は減量が必要（区分・用量は腎薬の原表で確認）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 12時間毎", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "500mg 12〜24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "500mg 24時間毎", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "500mg 24時間毎（透析日は透析後）", "CAPD": "500mg 24時間毎", "CRRT": "500mg 12〜24時間毎"}], "notes": ["腎薬欄の区分・用量は未入力（原表から入力が必要）"], "sfNotes": ["徐放剤以外の用量（国内の錠剤は200mg）"]}, {"id": "d42", "name": "ジスロマック", "generic": "アジスロマイシン（AZM）点滴静注", "routes": ["inj"], "routeLabel": "注射", "cls": "マクロライド系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "変化なし（250〜500mg 24時間毎）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "250〜500mg 24時間毎", "CAPD": "250〜500mg 24時間毎", "CRRT": "250〜500mg 24時間毎"}], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": ["静注・経口とも"]}, {"id": "d43", "name": "ジスロマック", "generic": "アジスロマイシン（AZM）錠", "routes": ["po"], "routeLabel": "内服", "cls": "マクロライド系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "変化なし（250〜500mg 24時間毎）", "ok": true, "missing": false}]}], "rrt": [{"label": "", "HD": "250〜500mg 24時間毎", "CAPD": "250〜500mg 24時間毎", "CRRT": "250〜500mg 24時間毎"}], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": ["静注・経口とも"]}, {"id": "d44", "name": "ミノマイシン", "generic": "ミノサイクリン（MINO）点滴静注", "routes": ["inj"], "routeLabel": "注射", "cls": "テトラサイクリン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能で用量調整不要", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": []}, {"id": "d45", "name": "ミノマイシン", "generic": "ミノサイクリン（MINO）錠", "routes": ["po"], "routeLabel": "内服", "cls": "テトラサイクリン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能で用量調整不要", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": []}, {"id": "d46", "name": "ビブラマイシン", "generic": "ドキシサイクリン（DOXY）錠", "routes": ["po"], "routeLabel": "内服", "cls": "テトラサイクリン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能で用量調整不要", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": []}, {"id": "d47", "name": "ダラシンS注", "generic": "クリンダマイシン（CLDM）注", "routes": ["inj"], "routeLabel": "注射", "cls": "リンコマイシン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能で用量調整不要", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": []}, {"id": "d48", "name": "ダラシンカプセル", "generic": "クリンダマイシン（CLDM）カプセル", "routes": ["po"], "routeLabel": "内服", "cls": "リンコマイシン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量不要（常用量）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "腎機能で用量調整不要", "ok": true, "missing": false}]}], "rrt": [], "notes": ["腎機能による用量調整不要（院内MAP・サンフォードと一致）"], "sfNotes": []}], "classes": ["ペニシリン系", "セフェム系", "カルバペネム系", "キノロン系", "マクロライド系", "テトラサイクリン系", "リンコマイシン系", "その他"]};
+const DATA = {"drugs": [{"id": "d0", "name": "ビクシリン", "generic": "アンピシリン（ABPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g/回 /分1～2　（FDA：0.5〜2g/回 4〜6時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "1〜2g/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g/回 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g/回 12〜24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g 4〜6時間毎", "ok": false, "missing": false}, {"min": 30, "max": 50, "dose": "1〜2g 6〜8時間毎", "ok": false, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g 8〜12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g 12時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 12時間毎（透析日は透析後）", "CAPD": "500mg〜1g 12時間毎", "CRRT": "1〜2g 8〜12時間毎"}], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": ["院内Excelの30–50「2〜8時間毎」は6〜8時間毎に修正"]}, {"id": "d1", "name": "スルバシリン", "generic": "アンピシリン/スルバクタム（ABPC/SBT）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（最大3g/回、1日4回）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（1.5〜3g/回 6〜8時間毎、最大3g/回、1日4回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1.5〜3g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1.5〜3g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "3g 6時間毎", "ok": false, "missing": false}, {"min": 30, "max": 60, "dose": "3g 8時間毎", "ok": false, "missing": false}, {"min": 10, "max": 30, "dose": "3g 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "3g 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "3g 24時間毎（透析日は透析後）", "CAPD": "3g 24時間毎", "CRRT": "3g 12時間毎"}], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d2", "name": "ピペラシリン", "generic": "ピペラシリン（PIPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日2〜4gを分2〜4、FDA：3〜4g/回 4〜6時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "2〜4g/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "2〜4g/回 8〜12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "2〜4g/回 12時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d3", "name": "ペニシリンG", "generic": "ベンジルペニシリンカリウム（PCG）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "①化膿性髄膜炎：400万単位/回 1日6回 ②IE：①Do 最大1回500万単位 1日3000万単位、③梅毒：300～400万単位/回 1日6回", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "30～400万単位/回 8時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "30～400万単位/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "50〜400万単位 4時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "50〜400万単位 8時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "50〜400万単位 12時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "50〜400万単位 12時間毎（透析日は透析後）", "CAPD": "50〜400万単位 12時間毎", "CRRT": "100〜400万単位 6〜8時間毎"}], "notes": ["★カリウム注意（1V1.53mEq含有）★　※1200万単位/日の場合：ソルアセト500ml＋600万単位/12時間持続点滴 を推奨（K：22.36mEq/Lだが、安定性より）"], "sfNotes": []}, {"id": "d4", "name": "タゾピペ", "generic": "タゾバクタム/ピペラシリン（TAZ/PIPC）", "routes": ["inj"], "routeLabel": "注射", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 40, "max": 9999, "dose": "4.5g/回 8時間毎（肺炎：1日4回まで増量可、腎盂腎炎・複雑性膀胱炎：1日2回、３回まで増量可、FN：1日4回）", "ok": true, "missing": false}, {"min": 10, "max": 40, "dose": "重症：4.5g/回 8〜12時間毎　軽症：2.25g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "重症：4.5g/回 12時間毎　軽症：2.25g/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "緑膿菌以外", "tiers": [{"min": 40, "max": 9999, "dose": "3.375g 6時間毎", "ok": false, "missing": false}, {"min": 20, "max": 40, "dose": "2.25g 6時間毎", "ok": false, "missing": false}, {"min": 0, "max": 20, "dose": "2.25g 8時間毎", "ok": false, "missing": false}]}, {"label": "緑膿菌", "tiers": [{"min": 40, "max": 9999, "dose": "4.5g 6時間毎", "ok": false, "missing": false}, {"min": 20, "max": 40, "dose": "3.375g 6時間毎", "ok": false, "missing": false}, {"min": 0, "max": 20, "dose": "2.25g 6時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "緑膿菌以外", "HD": "2.25g 12時間毎（透析後に0.75g追加）", "CAPD": "2.25g 12時間毎", "CRRT": "2.25g 6時間毎"}, {"label": "緑膿菌", "HD": "2.25g 8時間毎（透析後に0.75g追加）", "CAPD": "2.25g 8時間毎", "CRRT": "MIC≦16：3.375g 6時間毎（30分以上）／MIC>16〜64：4.5g 8時間毎（4時間かけて）"}], "notes": [], "sfNotes": []}, {"id": "d5", "name": "サワシリン", "generic": "アモキシシリン（AMPC）", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "250〜500mg/回 8時間毎（添付文書：250mg/回 1日3〜4回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250〜500mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250〜500mg 8時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "250〜500mg 8〜12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "250〜500mg 24時間毎（透析日は透析後）", "CAPD": "250mg 12時間毎", "CRRT": "250〜500mg 8〜12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d6", "name": "オーグメンチン", "generic": "アモキシシリン/クラブラン酸（AMPC/CVA 250/125）", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250mg/回 6〜8時間毎", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "250〜500mg/回 8時間毎（AMPC 500mgならオグサワ処方を考慮）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250〜500mg/回 12時間毎（AMPC 500mgならオグサワ処方を考慮）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250〜500mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500/125mg 8時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "AMPCとして250〜500mg 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "AMPCとして250〜500mg 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "AMPCとして250〜500mg 24時間毎（透析日は透析後に追加）", "CAPD": "データなし", "CRRT": "データなし"}], "notes": [], "sfNotes": ["海外製剤500/125基準（国内錠は250/125）。CCr≦30では875/125・1000/62.5製剤は使わない"]}, {"id": "d7", "name": "ユナシン", "generic": "スルタミシリン", "routes": ["po"], "routeLabel": "内服", "cls": "ペニシリン系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "常用量（375mg/回を1日2〜3回）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "375mg/回 1日2回", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "375mg 1日1回", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d8", "name": "セファゾリン", "generic": "セファゾリン（CEZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（2g/日 分2、効果不十分なら1.5〜3g/日 分3、IE以外は1日5gまで可、※1～2ｇ/回 8時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1〜2g/回 8時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1〜2g 8時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "1〜2g 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "1〜2g 24〜48時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 24〜48時間毎（透析後に追加投与：量は原典で確認）", "CAPD": "0.5g 12時間毎", "CRRT": "1〜2g 12時間毎"}], "notes": ["※一段下の基準"], "sfNotes": []}, {"id": "d9", "name": "セフォチアム", "generic": "セフォチアム（CTM）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（0.5～2g/日 分2～4、※0.5～1g/回 8時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（0.5〜1g/回 8時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5〜1g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※一段下の基準"], "sfNotes": []}, {"id": "d10", "name": "セフメタゾール", "generic": "セフメタゾール（CMZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1～2g 分2、重症・難治：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1g/回 8〜12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1g/回 12〜24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1g/回 24〜48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d11", "name": "フルマリン", "generic": "フロモキセフ（FMOX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "常用量OK（0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d12", "name": "シオマリン", "generic": "ラタモキセフ（LMOX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24〜48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["サンフォードに記載なし"], "sfNotes": []}, {"id": "d13", "name": "セフタジジム", "generic": "セフタジジム（CAZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症・難治性：1日4g 分2～4）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "2g 8〜12時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "2g 12〜24時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "2g 24〜48時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "2g 24〜48時間毎（透析後に1g追加）", "CAPD": "データなし", "CRRT": "1〜2g 12〜24時間毎（流量による）"}], "notes": [], "sfNotes": []}, {"id": "d14", "name": "クラフォラン、セフォタックス", "generic": "セファタキシム（CTX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日1〜2g 分2、重症・難治性：1日4gまで）(FDA：1～2g/回 8～12時間毎、最大12g/日）", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "常用量OK（1〜2g/回 12時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": []}, {"id": "d15", "name": "セフトリアキソン", "generic": "セフトリアキソン（CTRX）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "常用量（1日1〜2gを分1～2、重症・難治性：1日4gまで）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "1g/回 24時間毎（難治・重症例は2g/日）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "減量なし（1〜2g 12〜24時間毎）", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "1〜2g 12〜24時間毎", "CAPD": "1〜2g 12〜24時間毎", "CRRT": "1〜2g 12〜24時間毎"}], "notes": [], "sfNotes": ["肝障害で用量調整が必要となることがある（サンフォード脚注）"]}, {"id": "d16", "name": "セフェピム", "generic": "セフェピム（CFPM）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "一般感染症", "tiers": [{"min": 60, "max": 9999, "dose": "常用量（1日1〜2gを分2、重症感染症：1日4gまで）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "0.5g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.25〜0.5g/回 24時間毎", "ok": true, "missing": false}]}, {"label": "発熱性好中球減少症", "tiers": [{"min": 60, "max": 9999, "dose": "常用量（1日4g 分2）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "常用量OK/投与間隔注意（2g/回 12〜24時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1〜2g/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "0.5〜1g/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "2g 8〜12時間毎", "ok": false, "missing": false}, {"min": 30, "max": 60, "dose": "2g 12時間毎", "ok": false, "missing": false}, {"min": 10, "max": 30, "dose": "2g 24時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "1g 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "1g 24時間毎（透析後に1g追加）", "CAPD": "1〜2g 48時間毎", "CRRT": "2g 12〜24時間毎"}], "notes": [], "sfNotes": ["原典の区分は「11〜29」と「<10」。10〜11は便宜上10以上に含めた"]}, {"id": "d17", "name": "ケフラール", "generic": "セファクロル（CCL）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（250mg/回 8時間毎（重症：1500mg/日まで））", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "常用量OK（250～500mg/回 8時間毎）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250～500mg/回 12時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d18", "name": "ケフレックス", "generic": "セファレキシン（CEX）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "250mg/回 6時間毎（1g/日、重症：2g/日）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "250mg/回 8時間毎", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "250mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "250mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 6時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "500mg 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "250mg 12時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "250mg 12時間毎（透析日は透析後）", "CAPD": "500mg 12時間毎", "CRRT": "データなし"}], "notes": [], "sfNotes": []}, {"id": "d19", "name": "フロモックス", "generic": "セフカペンピボキシル（CFPN-PI）", "routes": ["po"], "routeLabel": "内服", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日3回 1回100mg、重症：1回150㎎）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（1日2～3回 1回100mg）", "ok": true, "missing": false}, {"min": 10, "max": 30, "dose": "1日2回 1回100mg", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1日1～2回 1回100mg", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}, {"id": "d20", "name": "ワイスタール、スルペラゾン", "generic": "スルペラゾン／セフォペラゾン（SBT/CPZ）", "routes": ["inj"], "routeLabel": "注射", "cls": "セフェム系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "常用量（1～2g/日 分2、難治・重症：1日4g）", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": []}, {"id": "d21", "name": "メロペネム", "generic": "メロペネム（MEPM）", "routes": ["inj"], "routeLabel": "注射", "cls": "カルバペネム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日0.5〜1g 分2〜3、最大3g/日まで）※化膿性髄膜炎：1日6g、FN：1日3g", "ok": true, "missing": false}, {"min": 25, "max": 50, "dose": "常用量OK/投与間隔注意（1回量は減量せず0.5〜1g/回 12時間毎）", "ok": true, "missing": false}, {"min": 10, "max": 25, "dose": "1/2量（0.25〜0.5g/回）12時間毎（緑膿菌：1回0.5g）", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1/2量（0.25〜0.5g/回）24時間毎（緑膿菌：1回0.5g）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "1g 8時間毎", "ok": false, "missing": false}, {"min": 25, "max": 50, "dose": "1g 12時間毎", "ok": false, "missing": false}, {"min": 10, "max": 25, "dose": "0.5g 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "0.5g 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "0.5g 24時間毎（透析日は透析後）", "CAPD": "0.5g 24時間毎", "CRRT": "1g 12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d22", "name": "イミペネム", "generic": "イミペネム/シラスタチン（IPM/CS）", "routes": ["inj"], "routeLabel": "注射", "cls": "カルバペネム系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "常用量（1日0.5〜1g 分2〜3、重症：1日2gまで）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "常用量OK/投与間隔注意（0.25〜0.5g/回 12時間毎）", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "0.125〜0.25g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "0.25g/回 24時間毎 ★痙攣リスクあり、他剤への変更を推奨★", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 90, "max": 9999, "dose": "500mg 6時間毎 または 1g 8時間毎（中等度感受性：1g 6時間毎）", "ok": false, "missing": false}, {"min": 60, "max": 90, "dose": "400〜500mg 6時間毎 または 500mg 8時間毎（中等度感受性：750mg 8時間毎）", "ok": false, "missing": false}, {"min": 30, "max": 60, "dose": "300mg 6時間毎 または 500mg 8時間毎（中等度感受性：500mg 6時間毎）", "ok": false, "missing": false}, {"min": 15, "max": 30, "dose": "200mg 6時間毎 または 500mg 12時間毎（中等度感受性：500mg 12時間毎）", "ok": false, "missing": false}, {"min": 0, "max": 15, "dose": "表に記載なし（透析患者は透析時シートを参照）", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "200mg 6時間毎 または 500mg 12時間毎（透析後投与）／中等度感受性：500mg 12時間毎（透析後投与）", "CAPD": "125〜250mg 12時間毎", "CRRT": "0.5〜1g 12時間毎"}], "notes": [], "sfNotes": ["原典の区分は 60〜<90／30〜<60／15〜<30"]}, {"id": "d23", "name": "ホスミシンS", "generic": "ホスホマイシン（FOM）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 40, "max": 9999, "dose": "1日2～4g 分2", "ok": true, "missing": false}, {"min": 10, "max": 40, "dose": "0.5～1g/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "1g/回 24時間毎 or 2g/回 48時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d24", "name": "ホスミシン錠", "generic": "ホスホマイシン（FOM）", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "１日2～3ｇ 分3～4", "ok": true, "missing": false}, {"min": 10, "max": 50, "dose": "500mg/回 6時間毎", "ok": true, "missing": false}, {"min": 0, "max": 10, "dose": "500mg/回 12時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d25", "name": "キュビシン、ダプトマイシン", "generic": "ダプトマイシン（DAP）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "敗血症、IE", "tiers": [{"min": 30, "max": 9999, "dose": "6mg/kg/回 24時間毎（FDA　菌血症：6mg/kg、IE： 8〜10mg/kg）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "6mg/kg/回 48時間毎", "ok": true, "missing": false}]}, {"label": "皮膚感染、創部", "tiers": [{"min": 30, "max": 9999, "dose": "4mg/kg/回 24時間毎（FDA　骨関節6〜8mg/kg）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "4mg/kg/回 48時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": ["肥満患者は調整体重で計算。CK週1回測定（CK>2000、またはミオパチー＋CK>1000で中止）"], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d26", "name": "テイコプラニン", "generic": "テイコプラニン（TEIC）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "TDM対象薬：薬剤部へ連絡を", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": ["TDM推奨（トラフ15μg/mL以上、重症20〜30）。実体重で計算。<30の4日目の記載は原表になし"], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d27", "name": "ザイボックス", "generic": "リネゾリド（LZD）", "routes": ["inj"], "routeLabel": "注射", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "600mg 12～24時間毎（腎機能による調整ないが、PLT減少のリスクあり、投与間隔延長/24時間毎への変更を考慮）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "600mg 12時間毎（透析日は透析後に投与：詳細は原典で確認）", "CAPD": "600mg 12時間毎", "CRRT": "600mg 12時間毎"}], "notes": ["※PLT低下のリスク因子：GFR＜30，HD、45㎏未満、14日以上"], "sfNotes": ["eGFR<60で300mg 12時間毎とする報告あり（AAC 63:e00605, 2019）"]}, {"id": "d28", "name": "ザイボックス", "generic": "リネゾリド（LZD）", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "600mg 12～24時間毎（腎機能による調整ないが、PLT減少のリスクあり、投与間隔延長/24時間毎への変更を考慮）", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "600mg 12時間毎（腎機能による調整なし）", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "600mg 12時間毎（透析日は透析後に投与：詳細は原典で確認）", "CAPD": "600mg 12時間毎", "CRRT": "600mg 12時間毎"}], "notes": ["※PLT低下のリスク因子：GFR＜30，HD、45㎏未満、14日以上"], "sfNotes": ["eGFR<60で300mg 12時間毎とする報告あり（AAC 63:e00605, 2019）"]}, {"id": "d29", "name": "バクタ配合錠", "generic": "スルファメトキサゾール/トリメトプリム（ST）錠", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "①一般感染症：1日4錠　分2、②PCP治療：1日9～12錠 分3～４", "ok": true, "missing": false}, {"min": 15, "max": 30, "dose": "通常量の1/2（通常量：1日4錠 分2、PCP：別途確認）", "ok": true, "missing": false}, {"min": 0, "max": 15, "dose": "一般感染症には推奨されない　※PCP：別途確認", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d30", "name": "フラジール錠", "generic": "メトロニダゾール（MNZ）錠", "routes": ["po"], "routeLabel": "内服", "cls": "その他", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページは写真に含まれていない"]}, {"id": "d31", "name": "クラビット、レボフロキサシン", "generic": "レボフロキサシン（LVFX）", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 1日1回", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "初日500mg、以後250mg 1日1回", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "初日500mg、3日目以降250mgを2日に1回", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページ（レボフロキサシン）は写真に含まれていない"]}, {"id": "d32", "name": "クラビット、レボフロキサシン", "generic": "レボフロキサシン（LVFX）", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500mg 1日1回", "ok": true, "missing": false}, {"min": 20, "max": 50, "dose": "初日500mg、以後250mg 1日1回", "ok": true, "missing": false}, {"min": 0, "max": 20, "dose": "初日500mg、3日目以降250mgを2日に1回", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": [], "sfNotes": ["表17Aの該当ページ（レボフロキサシン）は写真に含まれていない"]}, {"id": "d33", "name": "シプロキサン注", "generic": "シプロフロキサシン（CPFX）点滴静注", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "400mg/回 12時間毎", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "400mg 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 50, "dose": "400mg 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "400mg 24時間毎（透析日は透析後）", "CAPD": "400mg 24時間毎", "CRRT": "200〜400mg 12時間毎"}], "notes": [], "sfNotes": []}, {"id": "d34", "name": "シプロキサン錠", "generic": "シプロフロキサシン（CPFX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "100～200mg/回 分2～3", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "500〜750mg 12時間毎", "ok": false, "missing": false}, {"min": 10, "max": 50, "dose": "250〜500mg 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 10, "dose": "500mg 24時間毎", "ok": false, "missing": false}]}], "rrt": [{"label": "", "HD": "500mg 24時間毎（透析日は透析後）", "CAPD": "500mg 24時間毎", "CRRT": "250〜500mg 12時間毎"}], "notes": [], "sfNotes": ["徐放剤以外の用量（国内の錠剤は100/200mg）"]}, {"id": "d35", "name": "ノルフロキサシン", "generic": "ノルフロキサシン（NFLX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 60, "max": 9999, "dose": "100〜200mg/回 1日3〜4回（FDA：400mg/回 12時間毎）", "ok": true, "missing": false}, {"min": 30, "max": 60, "dose": "200〜400mg/回 12時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "200〜400mg/回 24時間毎", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 30, "max": 9999, "dose": "400mg 12時間毎", "ok": false, "missing": false}, {"min": 0, "max": 30, "dose": "400mg 24時間毎", "ok": false, "missing": false}]}], "rrt": [], "notes": ["※PK/PD理論上少ない設定"], "sfNotes": ["院内Excelのサンフォード欄から転記（表17Aの該当ページの写真はなし）"]}, {"id": "d36", "name": "ラスビック", "generic": "ラスクフロキサシン（LSFX）錠", "routes": ["inj"], "routeLabel": "注射", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "初日1日1回 300mg、2日目以降 150mg/回", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": []}, {"id": "d37", "name": "ラスビック", "generic": "ラスクフロキサシン（LSFX）錠", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "1日1回 1回75mg", "ok": true, "missing": false}]}], "sf": [{"label": "", "tiers": [{"min": 0, "max": 9999, "dose": "", "ok": false, "missing": true}]}], "rrt": [], "notes": ["※腎機能別の投与量設定なし"], "sfNotes": ["国内承認薬で、表17Aには載っていない可能性が高い"]}, {"id": "d38", "name": "グレースビット、シタフロキサシン", "generic": "シタフロキサシン（STFX）", "routes": ["po"], "routeLabel": "内服", "cls": "キノロン系", "jin": [{"label": "", "tiers": [{"min": 50, "max": 9999, "dose": "50mg/回 1日2回、or 100mg/回 1日1回（効果不良の場合：100mg/回 1日2回）", "ok": true, "missing": false}, {"min": 30, "max": 50, "dose": "50mg/回 24時間毎", "ok": true, "missing": false}, {"min": 0, "max": 30, "dose": "50mg/回 48時間毎", "ok": true, "missing": false}]}], "sf": [], "rrt": [], "notes": [], "sfNotes": []}], "classes": ["ペニシリン系", "セフェム系", "カルバペネム系", "キノロン系", "その他"]};
 const DRUGS = DATA.drugs;
 const DOCS = {"ie": {"title": "感染性心内膜炎（IE）抗菌薬選択・投与量", "html": "<p><em>国内ガイドライン準拠｜成人・静注治療の実務整理</em></p>\n<h3>資料の位置づけ</h3>\n<p>本資料は「2026年改訂版 感染性心内膜炎診療ガイドライン」（日本循環器学会合同研究班、2026年3月20日発行）の第4章「抗菌薬治療」に基づき、成人の主なレジメンを薬剤師向けに整理したものです。海外ガイドラインの投与量・治療期間は採用していません。</p>\n<p>重要：ガイドライン推奨量と国内承認用量は一致しない場合があります。ガイドライン本文では、†印の薬剤などに国内未承認・適応外使用が含まれ得ること、TDM対象薬は国内承認用法との違いを確認することが示されています。実投与前に最新の添付文書、院内採用薬・抗菌薬使用指針、感染症専門医の判断を確認してください。</p>\n<h3>1. 経験的治療（血液培養結果判明前）</h3>\n<p>臨床的にIEの可能性が高く、特に血行動態不安定・敗血症・塞栓症・弁周囲膿瘍などがある場合は、培養採取後に速やかな治療開始を検討します。</p>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>状況</strong></th>\n<th><strong>レジメン</strong></th>\n<th><strong>ガイドライン記載の投与量</strong></th>\n<th><strong>備考</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>自己弁・MRSAの可能性が低い</td>\n<td>ABPC/SBT ＋ CTRX</td>\n<td>ABPC/SBT：3 g 1日3～4回<br />\nCTRX：2 g 1日1回</td>\n<td>MRSAリスクが低い場合</td>\n</tr>\n<tr>\n<td>自己弁・MRSAを考慮</td>\n<td>VCM または DAP ＋ CTRX</td>\n<td>VCM：負荷25～30 mg/kg、維持15～20 mg/kg 1日2回<br />\nDAP：8～10 mg/kg 1日1回<br />\nCTRX：2 g 1日1回</td>\n<td>MRSAを考慮する場合。βラクタムアレルギー時も検討</td>\n</tr>\n<tr>\n<td>自己弁・MRSAを考慮し広域GNRカバー</td>\n<td>VCM または DAP ＋ CFPM</td>\n<td>VCM：負荷25～30 mg/kg、維持15～20 mg/kg 1日2回<br />\nDAP：8～10 mg/kg 1日1回<br />\nCFPM：2 g 1日2回</td>\n<td>広域GNRカバーが必要な場合</td>\n</tr>\n<tr>\n<td>人工弁</td>\n<td>VCM または DAP ＋ CTRX または ABPC/SBT</td>\n<td>VCM：負荷25～30 mg/kg、維持15～20 mg/kg 1日2回<br />\nDAP：8～10 mg/kg 1日1回<br />\nCTRX：2 g 1日1回<br />\nABPC/SBT：3 g 1日3～4回</td>\n<td>GM追加を考慮してもよい</td>\n</tr>\n<tr>\n<td>人工弁・医療関連感染でGNRカバー</td>\n<td>VCM または DAP ＋ CFPM</td>\n<td>VCM：負荷25～30 mg/kg、維持15～20 mg/kg 1日2回<br />\nDAP：8～10 mg/kg 1日1回<br />\nCFPM：2 g 1日2回</td>\n<td>必要に応じGM追加を考慮</td>\n</tr>\n</tbody>\n</table></div>\n<p>略語：ABPC/SBT＝アンピシリン／スルバクタム、CTRX＝セフトリアキソン、VCM＝バンコマイシン、DAP＝ダプトマイシン、CFPM＝セフェピム、GM＝ゲンタマイシン。</p>\n<h3>2. 原因菌判明後の標的治療</h3>\n<h4>2-1. レンサ球菌（自己弁：代表例）</h4>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>菌・感受性</strong></th>\n<th><strong>抗菌薬</strong></th>\n<th><strong>投与量・スケジュール</strong></th>\n<th><strong>期間</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ペニシリン感性（MIC &lt;0.12 μg/mL）のVGS／S. gallolyticus</td>\n<td>PCG</td>\n<td>200～400万単位 1日6回、または持続投与</td>\n<td>4週</td>\n</tr>\n<tr>\n<td>同上</td>\n<td>ABPC</td>\n<td>2 g 1日6回</td>\n<td>4週</td>\n</tr>\n<tr>\n<td>同上・非重症ペニシリンアレルギー</td>\n<td>CTRX</td>\n<td>2 g 1日1回</td>\n<td>4週</td>\n</tr>\n<tr>\n<td>同上・非重症ペニシリンアレルギー</td>\n<td>CEZ</td>\n<td>2 g 1日3回</td>\n<td>4週</td>\n</tr>\n<tr>\n<td>同上・短期併用レジメン</td>\n<td>PCGまたはABPC ＋ GM</td>\n<td>PCG 200～400万単位 1日6回または持続投与／ABPC 2 g 1日6回 ＋ GM 3 mg/kg 1日1回</td>\n<td>各2週</td>\n</tr>\n</tbody>\n</table></div>\n<p>ペニシリン感受性の判定、ペニシリン非感性株、栄養要求性レンサ球菌（Abiotrophia／Granulicatella）・Gemellaなどは別レジメンです。人工弁感染は推奨表7を参照し、自己弁の表を流用しないでください。</p>\n<h4>2-2. ブドウ球菌（自己弁）</h4>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>菌・感受性</strong></th>\n<th><strong>抗菌薬</strong></th>\n<th><strong>投与量・スケジュール</strong></th>\n<th><strong>期間・注意</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>MSSA／メチシリン感性CoNS</td>\n<td>CEZ</td>\n<td>2 g 1日3回</td>\n<td>4～6週。アミノグリコシド併用は推奨しない</td>\n</tr>\n<tr>\n<td>MSSA／メチシリン感性CoNS・βラクタムアレルギー</td>\n<td>DAP</td>\n<td>8～10 mg/kg 1日1回</td>\n<td>4～6週。併用療法は本文参照</td>\n</tr>\n<tr>\n<td>MRSA／メチシリン耐性CoNS</td>\n<td>DAP</td>\n<td>8～10 mg/kg 1日1回</td>\n<td>人工弁表では6～8週。併用療法は本文参照</td>\n</tr>\n<tr>\n<td>MRSA／メチシリン耐性CoNS</td>\n<td>VCM</td>\n<td>負荷25～30 mg/kg、維持15～20 mg/kg 1日2回</td>\n<td>人工弁表では6～8週。TDM必須</td>\n</tr>\n</tbody>\n</table></div>\n<p>髄膜炎・脳膿瘍合併時はCEZなどの選択を再検討します。CoNSはメチシリン感受性結果が判明するまではMRSAに準じた薬剤選択を考慮します。人工弁感染のブドウ球菌治療は推奨表9を必ず確認してください。</p>\n<h4>2-3. 腸球菌（自己弁）</h4>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>菌・条件</strong></th>\n<th><strong>抗菌薬</strong></th>\n<th><strong>投与量・スケジュール</strong></th>\n<th><strong>期間・注意</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>ペニシリン感性、GM高度耐性なし</td>\n<td>ABPC ＋ GM</td>\n<td>ABPC 2 g 1日4～6回 ＋ GM 2～3 mg/kg 1日1回</td>\n<td>ABPC 4～6週。GMは通常4週、条件により2週短縮を検討</td>\n</tr>\n<tr>\n<td>高齢者・腎機能低下（CCr &lt;50 mL/min）・GM高度耐性</td>\n<td>ABPC ＋ CTRX</td>\n<td>ABPC 2 g 1日4～6回 ＋ CTRX 2 g 1日1～2回</td>\n<td>4～6週</td>\n</tr>\n<tr>\n<td>βラクタム系薬アレルギー</td>\n<td>VCM</td>\n<td>負荷25～30 mg/kg、維持15～20 mg/kg 1日2回</td>\n<td>4～6週。TDMに基づく</td>\n</tr>\n</tbody>\n</table></div>\n<p>GM高度耐性（MIC &gt;500 μg/mL）ではGMを併用しません。ABPC＋CTRXはE. faecalisを想定した組み合わせであり、E. faeciumには無効のため使用しません。人工弁IEでは推奨表11を確認してください。</p>\n<h4>2-4. HACEK群・その他</h4>\n<p>HACEK群はガイドライン推奨表12に従って選択します。菌種・感受性・弁の種類による条件を確認してください。本資料では表12の全行を転記していないため、具体的な処方時は原文表12を直接参照してください。</p>\n<p>肺炎球菌、β溶血性レンサ球菌、栄養要求性レンサ球菌、真菌、血液培養陰性IEなどは、通常のVGS／ブドウ球菌／腸球菌の表を流用せず、ガイドライン該当節を確認してください。</p>\n<h3>3. 投与期間・カウント開始日</h3>\n<p>治療期間は菌種、感受性、自己弁／人工弁、合併症、手術の有無によって異なります。一律に「全例4～6週間」としないでください。ガイドライン本文の投与期間のカウント開始日・治療効果判定の項を確認し、血液培養陰性化日、手術時の培養結果などを踏まえて個別に設定します。</p>\n<p>本資料の表中の期間は各推奨表の記載を示しています。人工弁感染の治療期間は自己弁の表から推定せず、人工弁用の推奨表を参照してください。</p>\n<h3>4. TDM・安全性モニタリング</h3>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>薬剤</strong></th>\n<th><strong>確認事項</strong></th>\n<th><strong>実務上の注意</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>VCM</td>\n<td>血中濃度／AUC、腎機能、MIC</td>\n<td>ガイドラインAppendixのTDM対象薬と国内承認用法の関係を確認。腎機能変動時は再評価</td>\n</tr>\n<tr>\n<td>GM</td>\n<td>血中濃度、腎機能、聴覚・前庭症状</td>\n<td>併用期間を漫然と延長しない。投与中は腎機能を週1～2回程度確認</td>\n</tr>\n<tr>\n<td>TEIC</td>\n<td>血中濃度、腎機能</td>\n<td>負荷投与・維持投与の方法と国内承認用法の差を確認</td>\n</tr>\n<tr>\n<td>DAP</td>\n<td>CK、筋症状、腎機能</td>\n<td>高用量使用時はCKを定期的に確認。腎機能に応じた投与間隔調整</td>\n</tr>\n<tr>\n<td>CEZ／ABPC／CFPM等</td>\n<td>腎機能、神経症状、血算・肝機能など</td>\n<td>腎機能に応じて投与量・間隔を調整。IE推奨量と添付文書用量の差を確認</td>\n</tr>\n</tbody>\n</table></div>\n<h3>5. 薬剤師の確認チェックリスト</h3>\n<ul>\n<li><p>血液培養は抗菌薬開始前に適切に採取されているか</p></li>\n<li><p>自己弁／人工弁／TAVI／デバイス感染の区別が明確か</p></li>\n<li><p>菌種・感受性・MIC・GM高度耐性の有無を確認したか</p></li>\n<li><p>国内ガイドラインの該当推奨表（5～12）を参照したか</p></li>\n<li><p>腎機能（CCrを含む）・体重・透析条件を踏まえた投与設計か</p></li>\n<li><p>VCM／GM／TEICのTDM計画があるか</p></li>\n<li><p>治療期間とカウント開始日がチーム内で共有されているか</p></li>\n<li><p>弁周囲膿瘍、心不全、塞栓症、脳合併症などの評価が行われているか</p></li>\n<li><p>適応外使用・未承認用量・薬物相互作用を確認したか</p></li>\n</ul>\n<h3>6. 参照資料（国内資料のみ）</h3>\n<p>日本循環器学会合同研究班．2026年改訂版 感染性心内膜炎診療ガイドライン．2026年3月20日発行．</p>\n<p>第4章 抗菌薬治療：pp.41–57（経験的治療、原因菌別標的治療、推奨表5～12）。</p>\n<p>Appendix：抗菌薬と薬剤感受性、TDM対象薬の推奨使用法と国内承認用法の関係（pp.118–119）。</p>\n<p>公式PDF：<a href=\"https://www.j-circ.or.jp/cms/wp-content/uploads/2026/03/JCS2026_Izumi.pdf\" target=\"_blank\" rel=\"noopener\">https://www.j-circ.or.jp/cms/wp-content/uploads/2026/03/JCS2026_Izumi.pdf</a></p>\n<p>日本循環器学会 ガイドラインシリーズ：<a href=\"https://www.j-circ.or.jp/guideline/guideline-series/\" target=\"_blank\" rel=\"noopener\">https://www.j-circ.or.jp/guideline/guideline-series/</a></p>\n<p><strong>注意：本資料はガイドラインの要点整理であり、処方指示書ではありません。</strong>症例ごとの最終選択・投与量・投与期間は、感染症専門医・循環器内科・心臓血管外科等と協議し、最新の正誤表・添付文書・院内指針を確認してください。</p>\n"}, "tdm": {"title": "抗菌薬・抗真菌薬のTDM一覧", "html": "<p>初回測定時期・採血タイミング・目標濃度・有害事象リスク</p>\n<p>対象：成人を中心とした実務用要約。小児、妊産婦、透析・CHDF、熱傷、極端な体格、特殊な投与法では個別の推奨を確認する。</p>\n<h3>1．対象薬剤の一覧</h3>\n<div class=\"tw\"><table>\n\n<thead>\n<tr>\n<th><strong>薬剤</strong></th>\n<th><strong>初回TDM時期</strong></th>\n<th><strong>採血タイミング</strong></th>\n<th><strong>目標濃度・指標</strong></th>\n<th><strong>中毒・有害事象リスク</strong></th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>バンコマイシン（VCM）</td>\n<td>初回：通常 3日目（4～5回目投与直前）。重症・複雑性感染でソフトウェア使用時は早期採血を考慮</td>\n<td>AUC評価。必要時トラフ＋ピークの2点</td>\n<td>AUC24 400～600 μg・h/mL（MIC 1 μg/mL想定）</td>\n<td>AUC &gt;600で腎障害リスク上昇。トラフ15～20 μg/mLを一律に目指す方法は推奨されない</td>\n</tr>\n<tr>\n<td>テイコプラニン（TEIC）</td>\n<td>4日目</td>\n<td>トラフ（次回投与直前）</td>\n<td>非複雑性MRSA：15～30 μg/mL／複雑性感染・重症例：20～40 μg/mL</td>\n<td>一律の確立した中毒濃度は設定されていない。高値時は腎機能・聴覚・血球系等を含め評価</td>\n</tr>\n<tr>\n<td>ゲンタマイシン（GM）</td>\n<td>初回：2回目投与時（初回投与から16時間以上、CLcr ≥60 mL/minの条件）</td>\n<td>Cpeak：点滴開始1時間後（30分点滴なら終了30分後）。トラフ：次回投与前30分以内</td>\n<td>1日1回・グラム陰性菌：MIC 2でCpeak 15～20、MIC ≤1で8～10 μg/mL。トラフ &lt;1 μg/mL。IE併用（分割投与）：Cpeak 3～4 μg/mL（訂正後）</td>\n<td>1日1回投与でトラフ ≥1 μg/mLは腎障害リスクに注意。耳毒性は血中濃度より累積投与量との関連</td>\n</tr>\n<tr>\n<td>トブラマイシン（TOB）</td>\n<td>初回：2回目投与時（初回投与から16時間以上、CLcr ≥60 mL/minの条件）</td>\n<td>Cpeak：点滴開始1時間後（30分点滴なら終了30分後）。トラフ：次回投与前30分以内</td>\n<td>1日1回・グラム陰性菌：MIC 2でCpeak 15～20、MIC ≤1で8～10 μg/mL。トラフ &lt;1 μg/mL</td>\n<td>1日1回投与でトラフ ≥1 μg/mLは腎障害リスクに注意。耳毒性は累積投与量にも留意</td>\n</tr>\n<tr>\n<td>アミカシン（AMK）</td>\n<td>初回：2回目投与時（初回投与から16時間以上、CLcr ≥60 mL/minの条件）</td>\n<td>Cpeak：点滴開始1時間後（30分点滴なら終了30分後）。トラフ：次回投与前30分以内</td>\n<td>1日1回：MIC 8でCpeak 50～60、MIC ≤4で41～49 μg/mL。トラフ &lt;4 μg/mL</td>\n<td>1日1回投与でトラフ ≥4 μg/mLは腎障害リスクに注意。分割投与ではトラフ目標 &lt;10 μg/mL</td>\n</tr>\n<tr>\n<td>アルベカシン（ABK）</td>\n<td>初回：2回目投与時（初回投与から18時間以上、CLcr ≥50 mL/minの条件）</td>\n<td>Cpeak：点滴開始1時間後（30分点滴なら終了30分後）。トラフ：次回投与前30分以内</td>\n<td>1日1回：Cpeak ≥15 μg/mL、トラフ 1～2 μg/mL</td>\n<td>トラフ 1～2 μg/mLを目標域として管理。≥2 μg/mLでは腎障害リスクに注意</td>\n</tr>\n<tr>\n<td>ボリコナゾール（VRCZ）</td>\n<td>通常投与：5～7日目（定常状態到達時）。より早期に定常状態となる報告もある</td>\n<td>トラフ（次回投与直前）</td>\n<td>有効性：≥1 μg/mL／安全性：&lt;4 μg/mL。通常の目標域は1～4 μg/mL未満</td>\n<td>トラフ ≥4 μg/mLで肝機能障害・神経障害リスクが上昇。Child-Pugh Cでは &lt;3 μg/mLも考慮</td>\n</tr>\n</tbody>\n</table></div>\n<h3>2．薬剤別の補足・実務上の注意</h3>\n<h4>バンコマイシン（VCM）</h4>\n<ul>\n<li><p>成人の軽・中等症／非複雑性感染、ソフトウェアを使用しない場合：腎機能正常例では定常状態到達が見込まれる4～5回目投与直前（通常3日目）に初回TDM。</p></li>\n<li><p>重症・複雑性感染でAUC推定ソフトウェアを使用する場合：定常状態前の3回目投与前後に早期PK評価を考慮。1日2回投与なら翌日、1日1回投与なら3日目が目安。</p></li>\n<li><p>トラフは投与前30分以内。ピークは点滴終了1～2時間後。重症・複雑性感染、腎機能低下、利尿薬使用、TAZ/PIPC併用等ではトラフ＋ピークの2点採血を推奨。</p></li>\n<li><p>目標AUC24は400～600 μg・h/mL（MIC=1 μg/mL想定）。AUC &gt;600では腎障害リスクが上がる。トラフ15～20 μg/mLは腎障害リスクがあり、AUCに代わる目標値として扱わない。</p></li>\n<li><p>初回TDM後は少なくとも週1回のPK評価。投与計画変更時や腎機能・循環動態が不安定な場合は、より短い間隔で再評価する。</p></li>\n</ul>\n<h4>テイコプラニン（TEIC）</h4>\n<ul>\n<li><p>半減期が長いため、定常状態を待たず4日目のトラフ値で初期投与設計を評価する。3日目に測定した場合、4日目の目標値をそのまま適用しない。</p></li>\n<li><p>非複雑性MRSA感染症は15～30 μg/mL、骨髄炎・感染性心内膜炎などの複雑性感染症や重症例は20～40 μg/mLを目標とする。</p></li>\n<li><p>腎機能低下例、投与設計変更例、重症例では初回TDMから1週間以内にフォローアップTDMを行うことを考慮する。</p></li>\n<li><p>低アルブミン血症では総濃度が低く出る一方、遊離型濃度は必ずしも低くない。総濃度のみを見て安易に増量しない。</p></li>\n</ul>\n<h4>アミノグリコシド系薬（GM／TOB／AMK／ABK）</h4>\n<ul>\n<li><p>初回TDMは原則2回目投与時。GM／TOB／AMKでは初回投与から16時間以上（CLcr ≥60 mL/min）、ABKでは18時間以上（CLcr ≥50 mL/min）経過していることが条件として示される。</p></li>\n<li><p>Cpeakは組織分布終了後の濃度として、点滴開始1時間後に採血（30分点滴なら終了30分後）。トラフは次回投与前30分以内。</p></li>\n<li><p>GM／TOBの1日1回投与では、MICに応じてピーク目標が変わる。MIC=2 μg/mLでは15～20、MIC≤1 μg/mLでは8～10 μg/mLを目標とする。</p></li>\n<li><p>GMを感染性心内膜炎でグラム陽性菌に対する併用療法として3分割投与する場合、Cpeak目標は3～4 μg/mL（2022年正誤表反映）。通常の高用量1日1回投与のピーク目標と混同しない。</p></li>\n<li><p>GM／TOBの1日複数回投与ではピーク目標を設定せず、トラフ &lt;2 μg/mLを目安とする。AMKの分割投与ではトラフ &lt;10 μg/mL。ABKの目標トラフは1～2 μg/mL。</p></li>\n<li><p>初回TDM後は少なくとも週1回。腎機能低下・変動、投与計画変更、腎毒性リスク、血行動態不安定では頻回測定を検討する。耳毒性は血中濃度だけでなく投与期間・累積投与量にも注意する。</p></li>\n</ul>\n<h4>ボリコナゾール（VRCZ）</h4>\n<ul>\n<li><p>通常投与では5～7日目に定常状態に達するとされ、その時点で初回TDMを行う。近年はより早期に定常状態に達する報告もあるため、臨床状況に応じて判断する。</p></li>\n<li><p>トラフ値を測定し、有効性の目安は1 μg/mL以上、安全性の目安は4 μg/mL未満。4 μg/mL以上で肝機能障害・神経障害リスクが上昇する。</p></li>\n<li><p>CYP2C19遺伝子多型の影響が大きく、日本人では副作用予防目的のTDMを考慮する。肝機能障害、治療反応不良、用量変更、経口・注射剤の切替時にも再測定を検討する。</p></li>\n<li><p>非線形薬物動態を示すため、投与量変更後の濃度変化は比例しない。用量変更後はTDMで再確認する。</p></li>\n</ul>\n<h3>3．TDM対象の範囲について</h3>\n<p>本資料は、日本化学療法学会・日本TDM学会『抗菌薬TDM臨床実践ガイドライン2022』が各論として扱うVCM、TEIC、アミノグリコシド系薬（GM／TOB／AMK／ABK）、VRCZを対象とした。</p>\n<p>リネゾリド（LZD）、テジゾリド、ダプトマイシン（DAP）は同ガイドラインで『今後TDMの適応に関する検討が必要な抗菌薬』として総論で触れられているが、本ガイドラインに基づく標準的な初回測定日・目標濃度・中毒濃度が確立したルーチンTDM対象薬としては扱っていない。</p>\n<p>「中毒値」は薬剤によって明確な絶対閾値が定義されていない。表中では、ガイドラインが示す有害事象リスクとの関連濃度または安全性の目標値を記載した。目標範囲を外れたことだけで中毒と断定せず、腎機能、肝機能、聴覚・神経症状、投与量、投与間隔、感染症の重症度を合わせて評価する。</p>\n<h3>4．参照ガイドライン・一次資料</h3>\n<ol type=\"1\">\n<li><p>日本化学療法学会・日本TDM学会．抗菌薬TDM臨床実践ガイドライン2022（Executive summary）．日本化学療法学会雑誌．2022；70(1)：1–72．<a href=\"https://www.chemotherapy.or.jp/uploads/files/guideline/tdm2022.pdf\" target=\"_blank\" rel=\"noopener\">https://www.chemotherapy.or.jp/uploads/files/guideline/tdm2022.pdf</a></p></li>\n<li><p>日本化学療法学会．抗菌薬TDM臨床実践ガイドライン2022（Executive summary）掲載ページ．<a href=\"https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=82\" target=\"_blank\" rel=\"noopener\">https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=82</a></p></li>\n<li><p>日本化学療法学会．抗菌薬TDM臨床実践ガイドライン2022、ボリコナゾール更新版：初版からの変更内容について（2022年12月13日更新）．<a href=\"https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=122\" target=\"_blank\" rel=\"noopener\">https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=122</a></p></li>\n<li><p>日本化学療法学会．初版をご利用の方：変更内容（アミノグリコシド系薬の正誤表を含む）．<a href=\"https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=134\" target=\"_blank\" rel=\"noopener\">https://www.chemotherapy.or.jp/modules/guideline/index.php?content_id=134</a></p></li>\n<li><p>Mindsガイドラインライブラリ．抗菌薬TDM臨床実践ガイドライン2022（最新版として掲載）．<a href=\"https://minds.jcqhc.or.jp/summary/c00723/\" target=\"_blank\" rel=\"noopener\">https://minds.jcqhc.or.jp/summary/c00723/</a></p></li>\n</ol>\n<h3>5．引用箇所（ガイドライン本文ページ）</h3>\n<ul>\n<li><p>VCM：CQ2～CQ4、pp.10–13（測定パラメータ、初回TDM時期、目標AUC、採血タイミング）。</p></li>\n<li><p>TEIC：CQ3～CQ5、pp.33–35（4日目トラフ、目標値、フォローアップ）。</p></li>\n<li><p>アミノグリコシド：CQ2～CQ4、pp.41–43（ピーク／トラフ採血時刻、初回TDM、目標濃度）。</p></li>\n<li><p>VRCZ：CQ2～CQ4、pp.57–59（トラフ測定、5～7日目、目標濃度と安全性）。</p></li>\n<li><p>アミノグリコシドIE併用GMのピーク目標は、2022年8月9日掲載の正誤表・更新情報を反映。</p></li>\n</ul>\n<p><strong>注意：</strong>本資料はガイドラインの要約であり、個別患者の投与設計を代替するものではない。採血時刻・投与履歴・腎機能推移を必ず確認し、施設の測定系・運用手順と照合すること。</p>\n"}};
 const WIP = "調整中（チェック未完了）";
 
+/* ---------- 感染症別メモ（補足） ----------
+   [部位, 感染症, 菌, 外来, 入院, 重症, ポイント, 関連資料]
+   菌：+ グラム陽性、- グラム陰性、印なし その他。治療欄は「主な選択肢|補足」。※は資料で未確認 */
+const MEMO = [
+["呼吸器","市中肺炎","+肺炎球菌 -インフルエンザ菌 -クレブシエラ マイコプラズマ -レジオネラ","AMPC/CVA|非定型疑い：AZM・CAM・MINO","ABPC/SBT・CTRX|非定型疑い：AZM・MINO","ABPC/SBT or CTRX ＋ AZM|緑膿菌リスク：TAZ/PIPC・MEPM ＋ AZM。MRSAリスク：抗MRSA薬","レジオネラにβラクタムは効かない※。疑えばLVFX・AZM"],
+["呼吸器","誤嚥性・介護関連肺炎","+肺炎球菌 -クレブシエラ +黄色ブドウ球菌 口腔内常在菌※","AMPC/CVA|± AZM・CAM","ABPC/SBT・CTRX","TAZ/PIPC・CFPM・MEPM|耐性菌リスクがある場合。MRSA疑い：抗MRSA薬","広域の目安：重症＋リスク1個以上、非重症は3個以上"],
+["呼吸器","院内肺炎","+黄色ブドウ球菌 -緑膿菌 -クレブシエラ -エンテロバクター","対象外","ABPC/SBT・CTRX|軽症で耐性菌リスクが低い場合","TAZ/PIPC・CFPM・MEPM|MRSA疑い：抗MRSA薬。ショック：キノロン or アミノグリコシド併用","DAPは肺炎に使わない"],
+["呼吸器","咽頭炎・扁桃炎","ウイルスが大半 +A群溶連菌","AMPC 10日間|溶連菌の検査陽性のときだけ","ABPC/SBT※|扁桃周囲膿瘍など","ABPC/SBTなど※|気道確保を優先","開口障害・流涎・喘鳴は気道緊急※"],
+["呼吸器","副鼻腔炎","ウイルスが大半 +肺炎球菌※ -インフルエンザ菌※ -モラクセラ※","軽症：なし|中等症以上：AMPC 5〜7日","CTRX・ABPC/SBT※","CTRX・ABPC/SBT※|眼窩・頭蓋内合併症は緊急相談","軽症は抗菌薬なしで経過をみる"],
+["呼吸器","感冒・気管支炎","ウイルスが大半 マイコプラズマ -百日咳菌","抗菌薬なし|百日咳：AZM・CAM","肺炎として評価","肺炎として評価","38℃以上・脈100以上・呼吸24以上なら肺炎を疑う"],
+["尿路","膀胱炎","-大腸菌 -クレブシエラ -プロテウス +S._saprophyticus","AMPC/CVA・CCLなど|ESBL疑い：FOM・FRPM","CFPM・TAZ/PIPC|複雑性の難治例","腎盂腎炎として治療","キノロンは温存。無症候性細菌尿は原則治療しない※"],
+["尿路","腎盂腎炎","-大腸菌 -クレブシエラ -プロテウス","CTRX 1回 → 内服|感性ならLVFX、またはCFPN-PIなど","CTRX・CTM|ESBLリスク：CMZ・TAZ/PIPC","MEPM・TAZ/PIPC|ESBLリスクが高ければMEPM","閉塞があれば抗菌薬だけで待たずドレナージ"],
+["尿路","カテーテル関連UTI","-大腸菌 -緑膿菌 -クレブシエラ +腸球菌","感受性に合わせた内服※","TAZ/PIPC・CAZ・CFPM","MEPM・TAZ/PIPC|± VCM","2週間以上の留置なら交換してから治療"],
+["尿路","急性前立腺炎","-大腸菌 -緑膿菌 -クレブシエラ","LVFX・CPFX|感性の場合。代替：ST（適応外）","CTM・CAZ・FMOX","腎盂腎炎の重症に準じる","前立腺マッサージは禁忌。14日が基本"],
+["尿路","精巣上体炎","-淋菌（35歳以下） クラミジア（35歳以下） -大腸菌（それ以外）","LVFX|淋菌・クラミジア疑い：CTRX＋MINO※","CTRX|クラミジア疑い：MINO追加","CTRX|クラミジア疑い：MINO追加","精巣捻転を必ず否定する"],
+["腹部","胆管炎・胆嚢炎","-大腸菌 -クレブシエラ +腸球菌 嫌気性菌","原則入院で評価※","ABPC/SBT・CMZ・CTRX|中等症：TAZ/PIPC","TAZ/PIPC・MEPM|CFPM＋MNZも。腸球菌を考慮：VCM","ドレナージ後4〜7日が目安"],
+["腹部","腹膜炎・腹腔内膿瘍","-大腸菌 -クレブシエラ 嫌気性菌 +連鎖球菌","AMPC/CVA※|軽症の憩室炎などに限る","ABPC/SBT・CTRX＋MNZ|耐性菌リスク：CMZ・TAZ/PIPC","TAZ/PIPC・MEPM|CFPM＋MNZも。必要時MCFG","まず感染源の制御（手術・ドレナージ）"],
+["腹部","急性下痢症","ウイルスが大半 -カンピロバクター -サルモネラ -大腸菌","抗菌薬なし|補液と対症療法","AZM・CAM|カンピロバクター。サルモネラ：CTRXなど※","CTRX※|菌血症疑いなど","EHEC疑いは投与の是非を専門医に相談※"],
+["腹部","CDI","+C._difficile","MNZ・VCM内服|FDXも選択肢","MNZ・VCM内服|FDXも選択肢","VCM内服・FDX|劇症：VCM内服（高用量）＋MNZ点滴","点滴のVCMは効かない※"],
+["皮膚・骨","蜂窩織炎・丹毒","+β溶連菌 +黄色ブドウ球菌","CEX|アレルギー：CLDM","CEZ","CEZ ＋ VCM※|MRSAリスクがある場合","見た目以上に痛い、進行が速いときは壊死性を疑う"],
+["皮膚・骨","動物・ヒト咬傷","-パスツレラ +連鎖球菌 +黄色ブドウ球菌 嫌気性菌","AMPC/CVA","ABPC/SBT※","壊死性・敗血症として治療","CEX単剤はパスツレラに弱い※。破傷風も確認"],
+["皮膚・骨","壊死性軟部組織感染症","+A群溶連菌 +黄色ブドウ球菌 -腸内細菌 嫌気性菌 -ビブリオ※","対象外：すぐ搬送","重症として治療","MEPM or TAZ/PIPC|± VCM。溶連菌疑い：CTRX or ABPC/SBT＋CLDM。海水・淡水：CTRX＋MINO","緊急デブリードマンが最優先※"],
+["皮膚・骨","脊椎炎・関節炎","+黄色ブドウ球菌 +連鎖球菌","対象外※","CEZ・CTRX","CFPM ＋ VCM|医療関連の場合も","培養が鍵。関節炎への適用は※、排膿も相談※"],
+["全身","敗血症（巣不明）","-大腸菌など +黄色ブドウ球菌 +連鎖球菌","対象外","重症として治療","CTRX（市中）|ESBLリスク：MEPM。医療関連：CFPM・TAZ/PIPC・MEPMのどれか＋VCM","培養を採り、ショックなら1時間以内に投与"],
+["全身","細菌性髄膜炎","+肺炎球菌※ -髄膜炎菌※ +リステリア（50歳以上）※","対象外：すぐ搬送","重症として治療","CTRX ＋ VCM|50歳以上・細胞性免疫不全：＋ABPC。脳外科術後：CAZ・CFPM・MEPMのどれか＋VCM","CEZは髄液に移行しにくい。CTRXはリステリアに無効※"],
+["全身","感染性心内膜炎","+黄色ブドウ球菌 +連鎖球菌 +腸球菌","対象外","ABPC/SBT ＋ CTRX|自己弁でMRSAの可能性が低い場合","VCM or DAP ＋ CTRX|MRSAを考慮、または人工弁。GNRを広くカバー：CTRXをCFPMに","投与前に血液培養3セット※","ie"],
+["全身","カテーテル血流感染","+表皮ブドウ球菌 +黄色ブドウ球菌 -グラム陰性桿菌 カンジダ","対象外","VCM ＋ CFPM","VCM ＋ CFPM|カンジダ疑い：MCFG追加","カテーテルは原則抜去※"],
+["全身","発熱性好中球減少症","-緑膿菌※ -大腸菌※ +ブドウ球菌※ +連鎖球菌※","CPFX ＋ AMPC/CVA|低リスク（MASCC 21点以上）で条件を満たす場合","CFPM・TAZ/PIPC・MEPM","CFPM ＋ VCM|循環不安定・皮膚感染・MRSA疑い","緑膿菌を外さない"],
+];
+/* 感染症別メモの期間と注意点。MEMOと同じ並び：[期間|補足, 注意点…] */
+const MEMO_EX = [
+["3〜5日|非重症で経過がよい場合。重症やレジオネラは長め※","キノロンは結核を否定してから※"],
+["7日前後※|1週間以内でよいか、国内ガイドラインは「決定不能」","口腔ケアと嚥下評価もセットで※"],
+["7〜8日|従来は14〜15日。重症・免疫抑制・耐性菌では短縮できないことも","VCM＋TAZ/PIPCは腎障害に注意※"],
+["10日|AMPCの場合","伝染性単核球症が疑わしければAMPCを避ける（皮疹）※"],
+["5〜7日|遷延・重症例は7〜10日"],
+["なし|百日咳：AZM 5日、CAM 7日（成人は※）","マクロライドはQT延長と併用薬を確認※"],
+["3〜7日|βラクタムの場合。FOMは2日、複雑性は7〜14日"],
+["5〜7日|女性の非複雑性（従来は10〜14日）。男性の有熱性は14日","短期治療の根拠は主にキノロン"],
+["7日|反応が遅ければ10〜14日","無症状の培養陽性だけなら原則治療しない※"],
+["14日|重症は14〜28日","膿瘍と尿閉を確認"],
+["14日|重症は14〜21日","淋菌・クラミジアはパートナーの検査・治療も※"],
+["4〜7日|ドレナージなど感染源の制御後。軽症〜中等症の胆嚢炎は摘出後24時間まで。グラム陽性球菌の菌血症は14日以上","CTRXは胆泥・偽胆石に注意※"],
+["4〜8日|感染源の制御が良好な場合","MNZは飲酒を避け、長期では神経障害に注意※"],
+["3〜5日※|カンピロバクターを治療する場合","血便・高熱では止瀉薬を避ける※"],
+["10日|劇症は10〜14日","原因の抗菌薬をやめられるか検討※","アルコールより石けんと流水の手洗い※"],
+["5〜6日|非重症で改善している場合（従来は10日）","膿瘍は切開排膿が基本"],
+["予防なら3日|感染が成立していれば5〜10日※","海外での咬傷は狂犬病ワクチンも確認"],
+["2週間前後※|追加のデブリードマンが不要になり、全身状態が安定するまで","CLDMは毒素を抑える目的"],
+["6週間|脊椎炎の原則。6〜8週とする報告も。関節炎は3〜4週※","麻痺や膀胱直腸障害は緊急相談※","心内膜炎の合併も考える"],
+["感染巣で決まる|合併症のない菌血症は7日も可。黄色ブドウ球菌は陰性化から14日以上","72時間で見直し、狭域化を検討","VCM＋TAZ/PIPCは腎障害、CFPMは脳症に注意※"],
+["菌で決まる※|髄膜炎菌 7日、肺炎球菌 10〜14日、リステリア 21日以上※","デキサメタゾンは抗菌薬の直前に","2026年版ガイドラインとの照合が必要"],
+["4〜6週|自己弁の場合。人工弁のMRSAは6〜8週。菌・弁・手術で変わる","GM併用中は腎機能と聴覚を確認"],
+["菌で決まる|CNS 5〜7日、腸球菌・陰性桿菌 7〜14日。黄色ブドウ球菌は4週が基本（条件がそろえば陰性化から14日）、カンジダは陰性化から14日以上","カンジダは眼底、黄色ブドウ球菌は心内膜炎を確認※"],
+["好中球500以上に回復するまで|解熱し全身状態がよければ、早めの終了を検討することも※","CFPMは腎機能低下で脳症に注意※"],
+];
+const memoNote = '<p class="mnote">成人・培養結果が出る前の目安です。<b>院内確認前の下書き</b>で、※は資料で未確認の項目です。アレルギー、腎機能、院内の感受性も確認してください。</p>';
+const memoTop = () => `<div class="memo">${memoNote}${[...new Set(MEMO.map(m => m[0]))].map(p =>
+  `<h3 class="mpart">${p}</h3><div class="mlist">${MEMO.map((m,i) => m[0]===p ? `<button type="button" data-memo="${i}">${m[1]}</button>` : "").join("")}</div>`).join("")}</div>`;
+function memoPage(i){
+  const m = MEMO[i], [term, ...notes] = MEMO_EX[i], n = MEMO.length, pv = (i+n-1)%n, nx = (i+1)%n;
+  const bugs = m[2].split(" ").map(b => `<span class="bug ${b[0]==="+"?"p":b[0]==="-"?"n":""}">${b.replace(/^[+-]/,"").replace("_","\u00a0")}</span>`).join("");
+  const rows = [["o","外来"],["i","入院"],["s","重症"],["t","期間"]].map(([c,l],k) => { const [a,b] = (k<3 ? m[3+k] : term).split("|");
+    return `<div class="mr ${c}"><b>${l}</b><div><strong>${a}</strong>${b?`<small>${b}</small>`:""}</div></div>`; }).join("");
+  return `<div class="memo"><div class="mpage"><div class="mnav"><button type="button" data-memo="top">‹ 一覧にもどる</button></div>
+    <h3 tabindex="-1">${m[1]}</h3><div class="bugs">${bugs}</div>${rows}<div class="tips"><h4>注意点</h4><ul>${[m[6],...notes].map(t => `<li>${t}</li>`).join("")}</ul></div>
+    ${m[7]?`<button type="button" class="suppbtn" data-doc="${m[7]}">詳しく：${SUPP_LABEL[m[7]]}の資料</button>`:""}
+    <p class="mnote">菌の色：<span class="bug p">グラム陽性</span> <span class="bug n">グラム陰性</span> <span class="bug">その他</span></p>${memoNote}
+    <div class="mnav"><button type="button" data-memo="${pv}">‹ ${MEMO[pv][1]}</button><button type="button" data-memo="${nx}">${MEMO[nx][1]} ›</button></div></div></div>`;
+}
+DOCS.memo = {title:"感染症別メモ", html:memoTop()};
+let memoY = 0, memoAt = 0;
+document.getElementById("sheetBody").addEventListener("click", e => {
+  const d = e.target.closest(".memo [data-doc]"), f = e.target.closest("[data-memo]"), body = e.currentTarget;
+  if (d) return openDoc(d.dataset.doc);
+  if (!f) return;
+  if (f.dataset.memo === "top") {
+    body.innerHTML = memoTop(); body.scrollTop = memoY;
+    body.querySelector(`[data-memo="${memoAt}"]`).focus({preventScroll:true});
+  } else {
+    if (f.closest(".mlist")) memoY = body.scrollTop;
+    memoAt = +f.dataset.memo; body.innerHTML = memoPage(memoAt); body.scrollTop = 0;
+    body.querySelector("h3").focus({preventScroll:true});
+  }
+});
+
+/* ---------- アレルギー交差性チェック ----------
+   出典：交差リスク表「早見表」「ペア根拠」。行＝原因薬、列＝投与を考える薬（ALの並び）
+   x 同一・ほぼ同一R1　s 類似R1　b ペニシリン母核共通　p 部分構造のみ　r R2のみ　. 側鎖の共通なし　= 同一薬 */
+const AL = [
+["PCG","ベンジルペニシリン","P","=bbb.pp......p............"],
+["ABPC","アンピシリン（/SBT）","P","b=xb.xx......p............"],
+["AMPC","アモキシシリン（/CVA）","P","bx=b.xx......p............"],
+["PIPC","ピペラシリン（/TAZ）","P","bbb=.ss......s............"],
+["CEZ","セファゾリン","C","....=....................."],
+["CEX","セファレキシン","C","pxxs.=x......p............"],
+["CCL","セファクロル","C","pxxs.x=......p............"],
+["CTM","セフォチアム","C",".......=rrppprpppppppppp.."],
+["CMZ","セフメタゾール","C",".......r=s...r............"],
+["FMOX","フロモキセフ","C",".......rs=...r............"],
+["CTX","セフォタキシム","C",".......p..=xs.xxxpssxsss.."],
+["CTRX","セフトリアキソン","C",".......p..x=s.xxxpssxsss.."],
+["CAZ","セフタジジム（/AVI）","C",".......p..ss=.ssspsssssxx."],
+["CPZ","セフォペラゾン（/SBT）","C","ppps.pprrr...=............"],
+["CPDX","セフポドキシム","C",".......p..xxs.=xxpssxsss.."],
+["CDTR","セフジトレン","C",".......p..xxs.x=xpssxsss.."],
+["CFTM","セフテラム","C",".......p..xxs.xx=pssxsss.."],
+["CFPN","セフカペン","C",".......p..ppp.ppp=pppppp.."],
+["CFDN","セフジニル","C",".......p..sss.sssp=sssss.."],
+["CFIX","セフィキシム","C",".......p..sss.sssps=ssss.."],
+["CFPM","セフェピム","C",".......p..xxs.xxxpss=sss.."],
+["CZOP","セフォゾプラン","C",".......p..sss.ssspsss=ss.."],
+["CTLZ","セフトロザン（/TAZ）","C",".......p..sss.ssspssss=ss."],
+["CFDC","セフィデロコル","C",".......p..ssx.ssspsssss=x."],
+["AZT","アズトレオナム","M","............x.........sx=."],
+["カルバペネム","カルバペネム系","M",".........................="],
+];
+/* 類似・同一と文献に記載があった組。ほかの×▲母△R2は構造式からの判断 */
+const AL_LIT = new Set("ABPC-AMPC ABPC-CEX ABPC-CCL AMPC-CEX AMPC-CCL PIPC-CPZ CEX-CCL CMZ-CPZ CTX-CTRX CTX-CAZ CTX-CPDX CTX-CDTR CTX-CFPM CTX-CTLZ CTRX-CAZ CTRX-CPDX CTRX-CDTR CTRX-CFPM CTRX-CTLZ CAZ-CFPM CAZ-CFDC CAZ-AZT CPDX-CDTR CPDX-CFPM CPDX-CTLZ CDTR-CFPM CDTR-CTLZ CFIX-CTLZ CFPM-CTLZ CFDC-AZT".split(" "));
+const AL_G = [
+["x","× 避ける","側鎖（R1）が同じ、またはほぼ同じ。必要なら専門医が検査や脱感作を検討"],
+["s","▲ 原則避ける","側鎖（R1）が似ている。代わりがなければ専門医に相談"],
+["b","▲ 検査なしでは避ける","ペニシリンの母核が共通"],
+["p","△ 他に候補があればそちらを","環など一部の構造だけが共通。臨床データは乏しい"],
+["r","△ 可能なら避ける","R1は違うが、R2側鎖が同じ、または似ている"],
+];
+/* β-ラクタム以外：[系統, [原因薬→投与薬, データ, 目安]…] */
+const AL_N = [
+["キノロン",["CPFX・LVFX・MFLX → 別のキノロン","2.5%・2.0%・5.3%（即時型歴の診療録調査）。IgE型では約50%とする少数の報告も","系統内の変更は専門医に相談。重症例は避ける"]],
+["マクロライド",["CAM → AZM","2/20例（10%）","交差の全体像は不明。重症例は避ける"]],
+["テトラサイクリン",["TC → DOXY","62.5%（固定薬疹16例）","系統内の変更は避けるのが無難"],["TC → MINO","18.7%（固定薬疹16例）","系統内の変更は避けるのが無難"]],
+["アミノグリコシド",["GM・TOB・AMK・KMの間","約50%以上（主にパッチテスト）","系統内の変更は避ける"],["上記 → SM","1〜5%（パッチテスト）","構造が異なり、交差は少ない"]],
+["グリコペプチド",["VCM → TEIC","VCM反応歴ありで23.1%、なしで5.1%にTEICの副反応","多臓器に及ぶ反応歴では特に慎重に"],["VCMによるDRESS → TEIC","2/15例（試験管内検査）","TEICへの変更は避けるのが無難"],["VCM注入反応 → TEIC","再発なしとの報告","アレルギーと区別する"]],
+["その他",["ST合剤 → 抗菌薬以外のスルホンアミド","交差はごくわずか（率の記載なし）","一律には避けない"],["MNZ → チニダゾール","パッチテストで交差あり（率の記載なし）","変更は避ける"],["CLDM・LZD → 他の抗菌薬","交差データなし","テジゾリドとの交差は未確認"]],
+];
+const alStop = '<p class="stop"><b>重症薬疹（SJS/TEN・DRESS・AGEP）、臓器障害、溶血性貧血の既往には使えません。</b>側鎖が違っても避け、専門医に相談してください。</p>';
+const alBtn = (k,a,b) => `<button type="button" data-al="${k}"><span>${a}${b?`<small>${b}</small>`:""}</span></button>`;
+const alTop = () => `<div class="memo">${alStop}<div class="mnav" style="margin-top:12px"><button type="button" class="tblbtn" data-al="table">表で見る</button></div><p class="mnote">アレルギーの原因になった薬を選んでください。</p>${[["P","ペニシリン系"],["C","セフェム系"],["M","その他のβ-ラクタム"]].map(([c,l]) =>
+  `<h3 class="mpart">${l}</h3><div class="mlist">${AL.map((d,i) => d[2]===c ? alBtn(i, d[0], d[1]===d[0]+"系" ? "" : d[1]) : "").join("")}</div>`).join("")}
+  <h3 class="mpart">β-ラクタム以外</h3><div class="mlist">${AL_N.map((n,i) => alBtn("n"+i, n[0])).join("")}</div></div>`;
+function alPage(k){
+  const back = '<div class="mnav"><button type="button" data-al="top">‹ 薬を選びなおす</button><button type="button" data-al="table">表で見る</button></div>';
+  if (k === "table") return alTable();
+  if (k[0] === "n") { const [name, ...rows] = AL_N[+k.slice(1)];
+    return `<div class="memo"><div class="mpage">${back}<h3 tabindex="-1">${name}のアレルギー</h3>${alStop}${rows.map(r => `<div class="ag"><h4>${r[0]}</h4><p>${r[1]}</p>${r[2]}</div>`).join("")}
+      <p class="mnote">限られた報告に基づく目安で、ガイドラインの推奨そのものではありません。</p></div></div>`; }
+  const me = AL[+k], li = d => { const lit = AL_LIT.has(me[0]+"-"+d[0]) || AL_LIT.has(d[0]+"-"+me[0]); return `<li><b>${d[0]}</b>${lit?"<em>文献</em>":""}<small>${d[1]}</small></li>`; };
+  const pick = f => AL.filter((d,i) => f(me[3][i], d)), box = (c,h,p,ds) => ds.length ? `<div class="ag ${c}"><h4>${h}</h4><p>${p}</p><ul>${ds.map(li).join("")}</ul></div>` : "";
+  const hold = me[2] === "C";
+  return `<div class="memo"><div class="mpage">${back}<h3 tabindex="-1">${me[0]} のアレルギー</h3>${alStop}
+    ${AL_G.map(([s,h,p]) => box(s, h, p, pick(c => c===s))).join("")}
+    ${hold ? box("", "ペニシリン系は別に評価", "側鎖の共通はないが、無条件には使わない。アナフィラキシー歴があれば、先にペニシリンの皮膚試験・負荷試験を検討", pick((c,d) => c==="." && d[2]==="P")) : ""}
+    ${box("", "○ 側鎖の共通なし", "交差の予測は低いが、ゼロではない。安全を保証するものではありません", pick((c,d) => c==="." && !(hold && d[2]==="P")))}
+    <p class="mnote">記号は側鎖の似かたで、交差率ではありません。<b>「文献」の印がない×▲△は、構造式からの判断</b>で、臨床データの裏づけはありません。最終判断は、反応の重症度と経過、検査結果をもとに行ってください。</p></div></div>`;
+}
+/* 交差リスクのマス表。ALと同じデータから描く */
+const AL_S = {x:["×","同一・ほぼ同一R1：避ける"],s:["▲","類似R1：原則避ける"],b:["母","ペニシリン母核が共通：検査なしでは避ける"],p:["△","部分構造のみ共通：他に候補があればそちらを"],r:["R2","R2のみ共通：可能なら避ける"],".":["○","側鎖の共通なし（安全の保証ではない）"]};
+const alLit = (a,b) => AL_LIT.has(a+"-"+b) || AL_LIT.has(b+"-"+a);
+const alPen = (a,b) => a[2]==="C" && b[2]==="P";
+const alHint = "マスにカーソルを合わせると（またはクリックすると）、ここに意味を表示します。左端の薬名を押すと、その薬のページが開きます。";
+function alTable(){
+  const ab = d => d[0]==="カルバペネム" ? "CARB" : d[0];
+  return `<div class="memo"><div class="mnav"><button type="button" data-al="top">‹ 薬を選びなおす</button></div>
+    <h3 class="mpart" tabindex="-1">交差リスク表（縦＝原因の薬、横＝投与を考える薬）</h3>${alStop}
+    <p class="read" id="alRead">${alHint}</p>
+    <div class="tw"><table class="altbl"><thead><tr><th>原因 ＼ 投与</th>${AL.map((d,j) => `<th data-c="${j}" title="${d[1]}">${ab(d)}</th>`).join("")}</tr></thead>
+    <tbody>${AL.map((r,i) => `<tr><th data-r="${i}"><button type="button" data-al="${i}" ><b>${ab(r)}</b><span>${r[1]}</span></button></th>${AL.map((d,j) => { const c = r[3][j];
+      return c==="=" ? '<td class="me"></td>' : `<td data-r="${i}" data-c="${j}" class="${c==="."?"":c}${c!=="."&&alLit(r[0],d[0])?" lit":""}">${AL_S[c][0]}${c==="."&&alPen(r,d)?"*":""}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="key" style="margin-top:10px">${Object.values(AL_S).map(([s,t]) => `<span><b>${s}</b> ${t}</span>`).join("")}<span><b>○*</b> セフェムが原因のとき、ペニシリンは無条件には使わず別に評価</span><span><b><u>下線</u></b> 文献に記載あり。下線のない×▲母△R2は構造式からの判断</span></p>
+    <p class="mnote">記号は側鎖の似かたで、交差率ではありません。最終判断は、反応の重症度と経過、検査結果をもとに行ってください。</p></div>`;
+}
+function alMark(td){
+  const t = td.closest("table"), r = td.dataset.r, c = td.dataset.c, a = AL[r], b = AL[c], k = a[3][c];
+  t.querySelectorAll(".hl,.on").forEach(e => e.classList.remove("hl","on"));
+  t.querySelectorAll(`[data-r="${r}"],[data-c="${c}"]`).forEach(e => e.classList.add("hl"));
+  td.classList.add("on");
+  document.getElementById("alRead").innerHTML = `<b>${a[0]} → ${b[0]}　${AL_S[k][0]}</b>　${AL_S[k][1]}${k==="." ? (alPen(a,b) ? "。ペニシリンは無条件には使わず、別に評価" : "") : alLit(a[0],b[0]) ? "（文献あり）" : "（構造式からの判断）"}`;
+}
+["pointerover","click"].forEach(v => document.getElementById("sheetBody").addEventListener(v, e => { const td = e.target.closest(".altbl td[data-r]"); if (td) alMark(td); }));
+DOCS.allergy = {title:"アレルギー交差性チェック", html:alTop()};
+let alY = 0, alAt = "0";
+document.getElementById("sheetBody").addEventListener("click", e => {
+  const f = e.target.closest("[data-al]"), body = e.currentTarget; if (!f) return;
+  if (f.dataset.al === "top") { body.innerHTML = alTop(); body.scrollTop = alY; body.querySelector(`[data-al="${alAt}"]`).focus({preventScroll:true}); }
+  else { if (!body.querySelector('[data-al="top"]')) alY = body.scrollTop; alAt = f.dataset.al; body.innerHTML = alPage(alAt); body.scrollTop = 0; body.querySelector("h3").focus({preventScroll:true}); }
+});
+
+/* ---------- スペクトル早見表 ----------
+   出典：「抗菌薬スキマ演習」の早見表。菌の並びはSP_C。o ○有効　t △一部有効　x ×無効 */
+const SP_C = ["MSSA","MRSA","レンサ球菌・<br>肺炎球菌","腸球菌<br>（E. faecalis）","大腸菌など<br>腸内細菌","ESBL<br>産生菌","緑膿菌","嫌気性菌<br>（B. fragilis）","非定型菌"];
+const SP = [
+["ペニシリン系"],
+["PCG","ペニシリンG","xxotxxxxx"],
+["ABPC","アンピシリン、経口AMPC","xxootxxxx"],
+["SBT/ABPC","スルバクタム/<wbr>アンピシリン、経口AMPC/CVA","oxootxxox"],
+["TAZ/PIPC","タゾバクタム/<wbr>ピペラシリン","oxoootoox"],
+["セフェム系"],
+["CEZ","セファゾリン（第1世代）、経口CEX","oxoxtxxxx"],
+["CMZ","セフメタゾール（セファマイシン）","txtxooxox"],
+["CTRX","セフトリアキソン（第3世代）","txoxoxxxx"],
+["CAZ","セフタジジム（第3世代）","xxtxoxoxx"],
+["CFPM","セフェピム（第4世代）","oxoxoxoxx"],
+["カルバペネム・モノバクタム"],
+["MEPM","メロペネム","oxotoooox"],
+["AZT","アズトレオナム","xxxxoxoxx"],
+["抗MRSA薬"],
+["VCM","バンコマイシン","ooooxxxxx"],
+["LZD・DAP","リネゾリド、ダプトマイシン（VREにも）","ooooxxxxx"],
+["その他"],
+["LVFX","レボフロキサシン","txotttoxo"],
+["AZM","アジスロマイシン","txtxxxxxo"],
+["MINO","ミノサイクリン","ottxtxxxo"],
+["CLDM","クリンダマイシン","otoxxxxtx"],
+["MNZ","メトロニダゾール","xxxxxxxox"],
+["ST","ST合剤","ottxttxxx"],
+["GM・AMK","アミノグリコシド（単独では陽性菌に使わない）","txxtotoxx"],
+];
+const SP_M = {o:"○",t:"△",x:"×"};
+DOCS.spec = {title:"スペクトル早見表", html:`<div class="memo">
+  <p class="spkey"><span><b class="sp-o">○</b>有効</span><span><b class="sp-t">△</b>一部有効・耐性が多い・主役ではない</span><span><b class="sp-x">×</b>無効</span></p>
+  <div class="spwrap" tabindex="0" role="region" aria-label="抗菌薬と菌の対応表"><table class="sptbl"><thead><tr><th scope="col">抗菌薬</th>${SP_C.map(c => `<th scope="col"><span>${c}</span></th>`).join("")}</tr></thead>
+  <tbody>${SP.map(r => r.length === 1 ? `<tr><th class="spg" colspan="${SP_C.length+1}">${r[0]}</th></tr>` :
+    `<tr><th scope="row">${r[0]}<small>${r[1]}</small></th>${[...r[2]].map(k => `<td class="sp-${k}">${SP_M[k]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+  <div class="tips"><h4>注意点</h4><ul>
+    <li>MSSAはVCMよりCEZを優先</li>
+    <li>ESBL産生菌へのCMZは非重症のとき。重症はカルバペネム</li>
+    <li>DAPは肺炎に使わない</li>
+    <li>腸球菌にセフェム系は無効。E. faeciumはABPC耐性が多い</li></ul></div>
+  <p class="mnote">大まかな目安です。実際の選択は、感受性結果と院内のアンチバイオグラムで判断してください。</p>
+  <button type="button" class="suppbtn" data-doc="memo">感染症から選ぶ：感染症別メモ</button> <button type="button" class="suppbtn" data-doc="resist">耐性菌メモ（リスク・AmpC）</button></div>`};
+
+/* ---------- 耐性菌メモ ----------
+   出典：成人肺炎診療ガイドライン2024、抗微生物薬適正使用の手引き 第四版。※は資料で未確認 */
+const rsBox = (h,ds,p) => `<div class="ag"><h4>${h}</h4><ul style="margin-top:6px">${ds.map(d => `<li>${d}</li>`).join("")}</ul>${p?`<p>${p}</p>`:""}</div>`;
+const rsRow = (l,a,b) => `<div class="mr"><b>${l}</b><div><strong style="font-size:1.05rem">${a}</strong><small>${b}</small></div></div>`;
+DOCS.resist = {title:"耐性菌メモ", html:`<div class="memo"><div class="mpage rs">
+  <h3 style="margin-top:8px">耐性菌リスク</h3>
+  ${rsBox("肺炎（介護・医療関連）",["経腸栄養","免疫抑制","90日以内の抗菌薬","90日以内の入院","1年以内の耐性菌検出","低アルブミン血症","挿管・人工呼吸が必要"])}
+  ${rsBox("肺炎（院内）",["活動性低下・歩行不能","CKD（透析を含む）","90日以内の抗菌薬","ICUで発症","敗血症・ショック"])}
+  <p class="stop" style="background:var(--warn-soft)">肺炎で高リスクの目安：<b style="color:var(--warn)">重症は1個以上、軽症・中等症は3個以上</b></p>
+  ${rsBox("ESBL産生菌",["1年以内の抗菌薬","長期療養施設","入院・ICU","カテーテルなどの留置","南・東南アジアへの渡航"])}
+  ${rsBox("VRE",["抗菌薬の使用","長い入院・ICU","カテーテルなどの留置","長期療養施設","保菌者との接触","海外での医療"])}
+  ${rsBox("MRSA・緑膿菌※",["過去の検出歴","最近の入院＋注射抗菌薬","緑膿菌：気管支拡張症など"])}
+
+  <h3 style="margin-top:14px">耐性化</h3>
+  ${rsRow("壊す","ESBL・AmpC・カルバペネマーゼ※","酵素でβ-ラクタムを分解する")}
+  ${rsRow("変える","MRSA・VRE・キノロン耐性※","薬がくっつく場所の形が変わる")}
+  ${rsRow("防ぐ","緑膿菌など※","薬の入り口を減らす、くみ出す")}
+  <div class="tips"><h4>治療中に耐性化しやすい組み合わせ</h4><ul>
+    <li>エンテロバクターなど × 第3世代セフェム（AmpC）</li>
+    <li>緑膿菌 × カルバペネム、キノロン※</li></ul>
+  <h4 style="margin-top:10px">増やさないために※</h4><ul>
+    <li>投与前に培養を採る</li><li>結果が出たら狭域化、不要なら中止</li><li>量は十分に、期間は必要な分だけ</li></ul></div>
+
+  <h3 style="margin-top:14px">AmpC</h3>
+  <p class="stop"><b>最初の検査で感性（S）でも、第3世代セフェムの治療中に耐性化することがあります。</b>臨床研究では最大で約20%。</p>
+  ${rsBox("特に注意する菌",["<i>Enterobacter cloacae</i>","<i>Klebsiella aerogenes</i>","<i>Citrobacter freundii</i>"],"リスクが低め、または不明：S. marcescens、M. morganii、P. rettgeri、H. alvei")}
+  ${rsRow("避ける","CTRX・CTX・CAZ","上の3菌種。軽症の膀胱炎は除く")}
+  ${rsRow("第一","CFPM","MIC 2以下。4〜8ならESBLを否定できたとき")}
+  ${rsRow("代替","TAZ/PIPC・MEPM","TAZ/PIPCは重症では慎重に。MEPMは他が使えないとき")}
+  ${rsRow("感性時","LVFX・ST・AMK","AmpCの影響を受けない。AMKは尿路感染で")}
+  <div class="tips"><h4>ESBLとの違い</h4></div>
+  <table class="rstbl"><thead><tr><th scope="col">薬</th><th scope="col">ESBL</th><th scope="col">AmpC</th></tr></thead><tbody>
+    <tr><th scope="row">CTRX</th><td class="sp-n">避ける</td><td class="sp-n">避ける</td></tr>
+    <tr><th scope="row">CFPM</th><td class="sp-n">避ける※</td><td class="sp-o">第一選択</td></tr>
+    <tr><th scope="row">CMZ</th><td class="sp-o">非重症なら可</td><td class="sp-n">避ける※</td></tr>
+    <tr><th scope="row">TAZ/PIPC</th><td class="sp-t">血流感染では避ける</td><td class="sp-t">重症では慎重に</td></tr>
+    <tr><th scope="row">MEPM</th><td class="sp-o">重症で使う</td><td class="sp-t">他が使えないとき</td></tr></tbody></table>
+  <p class="mnote">大腸菌、K. pneumoniae、P. mirabilisなどは、プラスミドでAmpCを獲得することがあります。最初から第3世代セフェムに非感性のことが多い型です。</p>
+  <p class="mnote"><b>院内確認前の下書き</b>です。※は資料で未確認の項目です。出典：成人肺炎診療ガイドライン2024、抗微生物薬適正使用の手引き 第四版。</p>
+  <button type="button" class="suppbtn" data-doc="spec">スペクトル早見表を見る</button></div></div>`};
+
 const DATA_NOTES = [
-  "サンフォード欄は投与量マスタ（２）（サンフォード版）から表示しています（2026-12-07更新）。マスタ（２）に行がない薬剤は「サンフォードのデータなし」と表示します。",
-  "透析時（HD・CAPD・CRRT）の用量は透析時シートのままで、引き続き「調整中」の印を付けています。",
-  "フラジール錠：腎薬欄・サンフォード欄とも確認前のため「調整中」と表示しています。",
-  "クラビット：サンフォードとは適応用量が異なるため、サンフォード欄には用量を載せず腎薬欄を参照としています。",
-  "ジスロマック・ミノマイシン・ビブラマイシン・ダラシン（2026-12-07追加）：腎機能による用量調整は不要です（院内MAP・サンフォードと一致）。",
-  "クラリス・メイアクト（2026-12-07追加）：腎機能低下時は減量が必要です。腎薬欄の区分・用量は未入力です。",
+  "サンフォードの投与量は数値が入っている行を表示しています。チェック前のため「調整中」の印を付けています。未入力の行は「データなし」と表示します。",
+  "フラジール錠：腎薬欄が未チェックのため「調整中」と表示しています。",
 ];
 
 /* ---------- 補足資料 ---------- */
@@ -359,16 +702,9 @@ function closeDoc(){ $("sheet").hidden = true; document.body.style.overflow = ""
 /* ---------- 計算 ---------- */
 const $ = id => document.getElementById(id);
 let sex = "M", route = "inj", openIds = new Set();
-/* ---------- 頻用薬（この端末のブラウザに保存） ---------- */
-const FAV_KEY = "renal-abx-favs";
-const favKey = d => `${d.name}|${d.generic}|${d.routeLabel}`;
-let favs = new Set();
-try { favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]")); } catch (e) {}
-function saveFavs(){ try { localStorage.setItem(FAV_KEY, JSON.stringify([...favs])); } catch (e) {} }
-const isFav = d => favs.has(favKey(d));
 let sel = new Set([DATA.classes[0]]);
 // 系統内の並び順（ペニシリン：PCG→ABPC→SBT/ABPC→PIPC→TAZ/PIPC、セフェム：第1〜第4世代→その他）
-const ORDER = ["ペニシリンG","ビクシリン","スルバシリン","ピペラシリン","タゾピペ","セファゾリン","セフォチアム","セフメタゾール","クラフォラン、セフォタックス","セフトリアキソン","セフタジジム","セフェピム","ワイスタール、スルペラゾン","フルマリン","シオマリン","ケフレックス","ケフラール","フロモックス","メイアクト"];
+const ORDER = ["ペニシリンG","ビクシリン","スルバシリン","ピペラシリン","タゾピペ","セファゾリン","セフォチアム","セフメタゾール","クラフォラン、セフォタックス","セフトリアキソン","セフタジジム","セフェピム","ワイスタール、スルペラゾン","フルマリン","シオマリン","ケフレックス","ケフラール","フロモックス"];
 (function sortDrugs(){
   const ci = c => DATA.classes.indexOf(c), oi = n => { const i = ORDER.indexOf(n); return i < 0 ? 999 : i; };
   const base = new Map(DRUGS.map((d,i) => [d, i]));
@@ -486,7 +822,6 @@ function ladder(tiers, metrics, w, src){
 /* ---------- 描画 ---------- */
 function visible(){
   const q = $("q").value.trim().toLowerCase();
-  if (route === "fav") return DRUGS.filter(d => isFav(d) && (!q || (d.name+d.generic).toLowerCase().includes(q)));
   return DRUGS.filter(d => d.routes.includes(route) && (q ? true : sel.has(d.cls)) && (!q || (d.name+d.generic).toLowerCase().includes(q)));
 }
 function render(){
@@ -501,11 +836,10 @@ function render(){
   const mJin = [{key:"ccr",v:r.ccr},{key:"egfr",v:r.egfrU}];
   const items = visible();
   let html = `<div class="listhead"><span>薬剤</span><span><span class="src jin">腎薬</span> <span class="basis">CCr／未補正GFR</span></span><span><span class="src sf">サンフォード</span> <span class="basis">CCr</span></span><span></span></div>`;
-  if (!items.length && route === "fav") html += DRUGS.some(isFav) ? `<div class="empty">該当する薬剤がありません</div>` : `<div class="favhint">まだ頻用薬がありません。<br>「注射」「内服」の一覧で各薬剤の右上の <b>☆</b> を押すと、ここに並びます（もう一度押すと外れます）。<br>頻用薬はこの端末のブラウザに保存されます。</div>`;
-  else if (!items.length) html += `<div class="empty">${sel.size || $("q").value.trim() ? "該当する薬剤がありません" : "系統を選んでください（複数選べます）"}</div>`;
+  if (!items.length) html += `<div class="empty">${sel.size || $("q").value.trim() ? "該当する薬剤がありません" : "系統を選んでください（複数選べます）"}</div>`;
   let lastCls = null;
   items.forEach(d => {
-    if ((route === "fav" || sel.size > 1 || $("q").value.trim()) && d.cls !== lastCls) { html += `<div class="grouphead">${esc(d.cls)}</div>`; lastCls = d.cls; }
+    if ((sel.size > 1 || $("q").value.trim()) && d.cls !== lastCls) { html += `<div class="grouphead">${esc(d.cls)}</div>`; lastCls = d.cls; }
     const mSf = [{key:"ccr",v:r.ccr}];
     const jinCell = d.jin.map(c => (c.label?`<div class="condlbl">${esc(c.label)}</div>`:"") + summaryCell(c.tiers, mJin, w, "jin")).join("");
     const sfCell = d.sf.length ? d.sf.map(c => (c.label?`<div class="condlbl">${esc(c.label)}</div>`:"") + summaryCell(c.tiers, mSf, w, "sf")).join("") : `<div class="na">サンフォードのデータなし</div>`;
@@ -518,20 +852,15 @@ function render(){
     const notes = d.notes.length ? `<ul class="notes" style="grid-column:1/-1">${d.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>` : "";
     html += `<details class="row" data-id="${d.id}" ${openIds.has(d.id)?"open":""}>
       <summary>
-        <div class="dname"><b>${esc(d.name)}</b><span>${esc(d.generic)}（${esc(d.routeLabel)}）</span>${(SUPP[d.name]||[]).length ? `<span class="supp">${SUPP[d.name].map(k => `<button type="button" class="suppbtn" data-doc="${k}" data-name="${esc(d.name)}">補足：${SUPP_LABEL[k]}</button>`).join("")}</span>` : ""}</div>
+        <div class="dname"><b>${esc(d.name)}</b><span>${esc(d.generic)}（${esc(d.routeLabel)}）</span>${(SUPP[d.name]||[]).length ? `<span class="supp">${SUPP[d.name].map(k => `<button type="button" class="suppbtn" data-doc="${k}" data-name="${esc(d.name)}">補足：${SUPP_LABEL[k]}（確認中）</button>`).join("")}</span>` : ""}</div>
         <div class="cell"><span class="lbl src jin">腎薬</span>${jinCell}</div>
         <div class="cell"><span class="lbl src sf">サンフォード</span>${sfCell}</div>
-        <div class="rcol"><button type="button" class="fav" data-fav="${esc(favKey(d))}" aria-pressed="${isFav(d)}" aria-label="${esc(d.name)}（${esc(d.routeLabel)}）を頻用薬に${isFav(d)?"登録済み":"追加"}" title="頻用薬">${isFav(d)?"★":"☆"}</button><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg></div>
+        <svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>
       </summary>
       <div class="detail">${jinPanel}${sfPanel}${notes}</div>
     </details>`;
   });
   $("list").innerHTML = html;
-  $("list").querySelectorAll(".fav").forEach(b => b.addEventListener("click", e => {
-    e.preventDefault(); e.stopPropagation();
-    const k = b.dataset.fav; favs.has(k) ? favs.delete(k) : favs.add(k); saveFavs();
-    renderChips(); render();
-  }));
   $("list").querySelectorAll(".suppbtn").forEach(b => b.addEventListener("click", e => {
     e.preventDefault(); e.stopPropagation();
     openDoc(b.dataset.doc, SUPP_FOCUS[b.dataset.name + "|" + b.dataset.doc]);
@@ -539,8 +868,6 @@ function render(){
   $("list").querySelectorAll("details").forEach(el => el.addEventListener("toggle", () => { el.open ? openIds.add(el.dataset.id) : openIds.delete(el.dataset.id); }));
 }
 function renderChips(){
-  $("tab-fav").innerHTML = `頻用薬 <span class="num">${DRUGS.filter(isFav).length}</span>`;
-  if (route === "fav") { $("classChips").innerHTML = ""; return; }
   const avail = DATA.classes.filter(c => DRUGS.some(d => d.cls===c && d.routes.includes(route)));
   const cnt = c => DRUGS.filter(d => d.cls===c && d.routes.includes(route)).length;
   const allOn = avail.length && avail.every(c => sel.has(c));
@@ -559,8 +886,7 @@ function renderChips(){
 function setSex(s){ sex = s; $("sexM").setAttribute("aria-pressed", s==="M"); $("sexF").setAttribute("aria-pressed", s==="F"); render(); }
 $("sexM").addEventListener("click", () => setSex("M"));
 $("sexF").addEventListener("click", () => setSex("F"));
-function setRoute(r){ route = r; $("tab-fav").setAttribute("aria-selected", r==="fav"); $("tab-inj").setAttribute("aria-selected", r==="inj"); $("tab-po").setAttribute("aria-selected", r==="po"); renderChips(); render(); }
-$("tab-fav").addEventListener("click", () => setRoute("fav"));
+function setRoute(r){ route = r; $("tab-inj").setAttribute("aria-selected", r==="inj"); $("tab-po").setAttribute("aria-selected", r==="po"); renderChips(); render(); }
 $("tab-inj").addEventListener("click", () => setRoute("inj"));
 $("tab-po").addEventListener("click", () => setRoute("po"));
 $("clearBtn").addEventListener("click", () => { ["age","wt","ht","scr"].forEach(id => $(id).value = ""); render(); $("age").focus(); });
@@ -570,11 +896,14 @@ $("expandAll").addEventListener("click", () => {
 });
 // 補足メニュー（項目はここに足していく）
 const MENU = [
+  {key:"memo", label:"感染症別メモ", desc:"想定菌と、外来・入院・重症の抗菌薬"},
+  {key:"spec", label:"スペクトル早見表", desc:"抗菌薬×菌を○△×で一覧"},
+  {key:"resist", label:"耐性菌メモ", desc:"耐性菌リスク・耐性化・AmpC"},
   {key:"ie", label:"感染性心内膜炎（IE）", desc:"抗菌薬選択・投与量・投与期間"},
   {key:"tdm", label:"TDM一覧", desc:"初回測定時期・採血タイミング・目標濃度"},
-  {key:null, label:"アレルギー交差性チェック", desc:"準備中"},
+  {key:"allergy", label:"アレルギー交差性チェック", desc:"原因の薬から、避ける薬と候補を確認"},
 ];
-$("suppList").innerHTML = MENU.map(m => `<button type="button" role="menuitem" class="suppitem" ${m.key?`data-doc="${m.key}"`:"disabled"}><b>${esc(m.label)}</b><span>${esc(m.desc)}</span></button>`).join("");
+$("suppList").innerHTML = MENU.map(m => `<button type="button" role="menuitem" class="suppitem" ${m.key?`data-doc="${m.key}"`:"disabled"}><b>${esc(m.label)}<span class="ck" style="color:var(--warn)">（確認中）</span></b><span>${esc(m.desc)}</span></button>`).join("");
 function setMenu(open){ $("suppList").hidden = !open; $("suppBtn").setAttribute("aria-expanded", open); }
 $("suppBtn").addEventListener("click", e => { e.stopPropagation(); setMenu($("suppList").hidden); if (!$("suppList").hidden) $("suppList").querySelector("button:not(:disabled)").focus(); });
 $("suppList").querySelectorAll("button[data-doc]").forEach(b => b.addEventListener("click", () => { setMenu(false); openDoc(b.dataset.doc); }));
@@ -584,16 +913,7 @@ $("sheetClose").addEventListener("click", closeDoc);
 $("sheetBg").addEventListener("click", closeDoc);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeDoc(); });
 $("dataNotes").innerHTML = DATA_NOTES.map(n => `<li>${esc(n)}</li>`).join("");
-setRoute(route);
+renderChips(); render();
 </script>
 
-<script>
-// オフライン対応（Service Worker）の登録
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch(err => console.warn("SW登録に失敗:", err));
-  });
-}
-</script>
-</body>
-</html>
+</body></html>
